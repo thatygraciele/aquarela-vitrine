@@ -23,8 +23,7 @@
     item.append(foto);
     if (fotos.length > 1) item.append(el("small", `Deslize para ver ${fotos.length} fotos`));
     item.append(el("h2", p.nome),
-      el("p", Number(p.preco).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }), "preco"),
-      el("p", p.descricao));
+      el("p", Number(p.preco).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }), "preco"));
     const tamanhos = el("p", "Tamanhos: ", "tamanhos");
     p.tamanhos_produto.forEach(t => tamanhos.append(el("span", t.tamanho)));
     item.append(tamanhos);
@@ -39,10 +38,18 @@
   }
 
   function desenhar() {
-    const lista = pecas.filter(p => !categoria || p.categoria === categoria);
+    const select = $("f-tamanho"), tam = select.value, busca = simples($("f-busca").value.trim()), ordem = $("f-ordem").value;
+    const tamanhos = [...new Set(pecas.flatMap(p => p.tamanhos_produto.map(t => t.tamanho)))]
+      .sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true }));
+    if (tam && !tamanhos.includes(tam)) tamanhos.push(tam);
+    select.replaceChildren(new Option("Todos os tamanhos", ""), ...tamanhos.map(t => new Option(t, t)));
+    select.value = tam;
+    const lista = pecas.filter(p => (!categoria || p.categoria === categoria) && simples(p.nome).includes(busca)
+      && (!tam || p.tamanhos_produto.some(t => t.tamanho === tam && t.disponivel > 0)));
+    if (ordem) lista.sort((a, b) => (ordem === "menor" ? 1 : -1) * (a.preco - b.preco));
     $("grade").replaceChildren(...lista.map(cartao));
     if (lista.length) $("vazio").hidden = true;
-    else vazio("Em breve, novidades por aqui.");
+    else vazio(pecas.length ? "Nenhuma peça com esses filtros." : "Em breve, novidades por aqui.");
   }
 
   let anterior = "";
@@ -61,6 +68,13 @@
     if (atual === anterior) return;
     anterior = atual; pecas = data; desenhar();
   }
+
+  const simples = t => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  for (const id of ["f-busca", "f-tamanho", "f-ordem"]) $(id).oninput = () => { if (anterior) desenhar(); };
+  $("f-limpar").onclick = () => {
+    for (const id of ["f-busca", "f-tamanho", "f-ordem"]) $(id).value = "";
+    botoes[0].click();
+  };
 
   botoes.forEach(botao => botao.addEventListener("click", () => {
     botoes.forEach(b => b.setAttribute("aria-pressed", b === botao));
