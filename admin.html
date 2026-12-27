@@ -8,22 +8,23 @@
   <link rel="icon" href="assets/logo.png">
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css?v=2">
+  <style>.sair { border: 0; background: none; color: var(--acao); font: inherit; text-decoration: underline; cursor: pointer; min-height: 44px; }</style>
 </head>
 <body class="admin">
   <section id="tela-login" class="caixa">
     <div class="logo"><img src="assets/logo.png" alt="Aquarela Moda Kids" width="1080" height="1350"></div>
     <h1>Entrar no painel</h1>
-    <form id="form-login">
+    <form id="form-login" method="post">
       <label>E-mail <input type="email" name="email" autocomplete="username" required></label>
       <label>Senha <input type="password" name="senha" autocomplete="current-password" required></label>
-      <button class="botao">Entrar</button>
+      <button class="botao" id="btn-entrar" disabled>Entrar</button>
       <p id="aviso-login" role="status"></p>
     </form>
     <a href="index.html">Voltar à vitrine</a>
   </section>
 
   <div id="painel" hidden>
-    <header class="barra"><div class="logo"><img src="assets/logo.png" alt="Aquarela Moda Kids" width="1080" height="1350"></div><a href="admin.html">Sair</a></header>
+    <header class="barra"><div class="logo"><img src="assets/logo.png" alt="Aquarela Moda Kids" width="1080" height="1350"></div><button type="button" id="btn-sair" class="sair">Sair</button></header>
     <nav class="abas">
       <button data-aba="estoque" aria-pressed="true">Estoque</button>
       <button data-aba="cadastro" aria-pressed="false">Nova peça</button>
@@ -81,7 +82,8 @@
     </article>
   </template>
 
-  <script src="js/config.js"></script>
-  <script src="js/admin.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+  <script src="js/config.js?v=3"></script>
+  <script src="js/admin.js?v=3"></script>
 </body>
 </html>
