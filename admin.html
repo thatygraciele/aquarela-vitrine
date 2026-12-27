@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Painel | Aquarela Moda Kids</title>
+  <link rel="icon" href="assets/logo.png">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=2">
+</head>
+<body class="admin">
+  <section id="tela-login" class="caixa">
+    <div class="logo"><img src="assets/logo.png" alt="Aquarela Moda Kids" width="1080" height="1350"></div>
+    <h1>Entrar no painel</h1>
+    <form id="form-login">
+      <label>E-mail <input type="email" name="email" autocomplete="username" required></label>
+      <label>Senha <input type="password" name="senha" autocomplete="current-password" required></label>
+      <button class="botao">Entrar</button>
+      <p id="aviso-login" role="status"></p>
+    </form>
+    <a href="index.html">Voltar à vitrine</a>
+  </section>
+
+  <div id="painel" hidden>
+    <header class="barra"><div class="logo"><img src="assets/logo.png" alt="Aquarela Moda Kids" width="1080" height="1350"></div><a href="admin.html">Sair</a></header>
+    <nav class="abas">
+      <button data-aba="estoque" aria-pressed="true">Estoque</button>
+      <button data-aba="cadastro" aria-pressed="false">Nova peça</button>
+    </nav>
+
+    <section id="aba-estoque" class="caixa">
+      <p class="vazio">Nenhuma peça para mostrar ainda.</p>
+      <div id="lista"></div>
+    </section>
+
+    <section id="aba-cadastro" class="caixa" hidden>
+      <form id="form-produto">
+        <label>Fotos (câmera ou galeria)
+          <input type="file" id="fotos" accept="image/jpeg,image/png,image/webp" multiple></label>
+        <div id="previas" class="previas"></div>
+        <label>Nome <input name="nome" required></label>
+        <label>Referência (vazio = automática) <input name="referencia"></label>
+        <label>Preço (R$) <input name="preco" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+        <label>Categoria
+          <select name="categoria" required>
+            <option value="">Escolha</option><option>Meninas</option><option>Meninos</option>
+            <option>Calçados</option><option>Acessórios</option><option>Promoções</option>
+          </select></label>
+        <label>Descrição <textarea name="descricao" rows="3"></textarea></label>
+        <fieldset>
+          <legend>Tamanhos e quantidades</legend>
+          <div id="tamanhos"></div>
+          <button type="button" id="mais-tamanho" class="botao suave">Adicionar tamanho</button>
+        </fieldset>
+        <button class="botao">Salvar peça</button>
+        <p id="aviso-produto" role="status"></p>
+      </form>
+    </section>
+  </div>
+
+  <template id="modelo-tamanho">
+    <div class="linha">
+      <label>Tamanho <input name="tamanho" required></label>
+      <label>Quantidade <input name="quantidade" type="number" min="0" step="1" value="1" required></label>
+      <button type="button" class="remover" aria-label="Remover tamanho">×</button>
+    </div>
+  </template>
+
+  <template id="modelo-estoque">
+    <article class="item">
+      <h2>Nome da peça</h2>
+      <p>Referência, tamanho e quantidades aparecerão aqui.</p>
+      <div class="acoes">
+        <button class="botao" data-acao="reservar">Reservar</button>
+        <button class="botao" data-acao="vender">Vender</button>
+        <button class="botao suave" data-acao="vender-reserva">Vender reservada</button>
+        <button class="botao suave" data-acao="cancelar">Cancelar reserva</button>
+        <button class="botao suave" data-acao="estornar">Estornar venda</button>
+      </div>
+    </article>
+  </template>
+
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

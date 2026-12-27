@@ -1,0 +1,10 @@
+{
+  "name": "Aquarela Moda Kids",
+  "short_name": "Aquarela",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#6b2d73"
+}

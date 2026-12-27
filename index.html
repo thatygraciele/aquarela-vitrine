@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6b2d73">
+  <title>Aquarela Moda Kids</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/logo.png">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=2">
+</head>
+<body>
+  <header class="topo">
+    <h1><span class="logo"><img src="assets/logo.png" alt="Aquarela Moda Kids" width="1080" height="1350"></span></h1>
+    <p>Roupas e mimos para colorir a infância.</p>
+  </header>
+
+  <nav class="paleta" aria-label="Categorias">
+    <button aria-pressed="true" data-categoria="">Tudo</button>
+    <button aria-pressed="false" data-categoria="Meninas">Meninas</button>
+    <button aria-pressed="false" data-categoria="Meninos">Meninos</button>
+    <button aria-pressed="false" data-categoria="Calçados">Calçados</button>
+    <button aria-pressed="false" data-categoria="Acessórios">Acessórios</button>
+    <button aria-pressed="false" data-categoria="Promoções">Promoções</button>
+  </nav>
+
+  <main>
+    <p id="vazio" class="vazio">Em breve, novidades por aqui.</p>
+    <div id="grade" class="grade"></div>
+  </main>
+
+  <template id="modelo-produto">
+    <article class="peca">
+      <div class="foto">Foto da peça</div>
+      <h2>Nome da peça</h2>
+      <p class="preco">R$ —</p>
+      <p class="tamanhos"><span>Tamanho</span></p>
+      <a class="botao zap" target="_blank" rel="noopener">Tenho interesse</a>
+    </article>
+  </template>
+
+  <footer><a href="admin.html">Área da loja</a></footer>
+  <script src="js/config.js"></script>
+  <script src="js/vitrine.js"></script>
+</body>
+</html>
