@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/logo.png">
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=4">
+  <link rel="stylesheet" href="css/styles.css?v=5">
 </head>
 <body>
   <header class="topo">
@@ -26,13 +26,20 @@
   </nav>
 
   <main>
+    <div class="filtros">
+      <input type="search" id="f-busca" placeholder="Buscar por nome" aria-label="Buscar por nome">
+      
+      <select id="f-tamanho" aria-label="Tamanho"><option value="">Todos os tamanhos</option></select>
+      <select id="f-ordem" aria-label="Ordenar"><option value="">Mais recentes</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option></select>
+      <button type="button" id="f-limpar" class="botao suave">Limpar filtros</button>
+    </div>
     <p id="vazio" class="vazio">Em breve, novidades por aqui.</p>
     <div id="grade" class="grade"></div>
   </main>
 
   <footer><a href="admin.html">Área da loja</a></footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
-  <script src="js/config.js?v=4"></script>
-  <script src="js/vitrine.js?v=4"></script>
+  <script src="js/config.js?v=5"></script>
+  <script src="js/vitrine.js?v=5"></script>
 </body>
 </html>
