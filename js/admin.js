@@ -1,4 +1,4 @@
-// Etapa 2: login real. Cadastro e estoque ainda não gravam dados.
+// Login e abas. Cadastro e estoque ficam em produtos.js.
 const $ = id => document.getElementById(id);
 const clonar = id => $(id).content.firstElementChild.cloneNode(true);
 
@@ -34,6 +34,7 @@ async function abrirPainel(usuario) {
   avisar("");
   $("tela-login").hidden = true;
   $("painel").hidden = false;
+  document.dispatchEvent(new CustomEvent("painel-aberto", { detail: banco }));
 }
 
 $("form-login").addEventListener("submit", async e => {
@@ -99,26 +100,3 @@ abas.forEach(aba => aba.addEventListener("click", () => {
     $("aba-" + a.dataset.aba).hidden = a !== aba;
   });
 }));
-
-function novoTamanho() {
-  const linha = clonar("modelo-tamanho");
-  linha.querySelector(".remover").addEventListener("click", () => linha.remove());
-  $("tamanhos").append(linha);
-}
-$("mais-tamanho").addEventListener("click", novoTamanho);
-novoTamanho();
-
-$("fotos").addEventListener("change", e => {
-  $("previas").querySelectorAll("img").forEach(img => URL.revokeObjectURL(img.src));
-  $("previas").replaceChildren(...[...e.target.files].map(arquivo => {
-    const img = new Image();
-    img.src = URL.createObjectURL(arquivo);
-    img.alt = "Prévia da foto";
-    return img;
-  }));
-});
-
-$("form-produto").addEventListener("submit", e => {
-  e.preventDefault();
-  $("aviso-produto").textContent = "A peça ainda não foi salva. O cadastro será ativado nas próximas etapas.";
-});
