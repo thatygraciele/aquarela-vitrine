@@ -7,7 +7,7 @@
   <title>Painel | Aquarela Moda Kids</title>
   <link rel="icon" href="assets/logo.png">
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=2">
+  <link rel="stylesheet" href="css/styles.css?v=4">
   <style>.sair { border: 0; background: none; color: var(--acao); font: inherit; text-decoration: underline; cursor: pointer; min-height: 44px; }</style>
 </head>
 <body class="admin">
@@ -31,14 +31,18 @@
     </nav>
 
     <section id="aba-estoque" class="caixa">
-      <p class="vazio">Nenhuma peça para mostrar ainda.</p>
+      <p id="aviso-estoque" role="status"></p>
+      <p id="sem-pecas" class="vazio">Nenhuma peça para mostrar ainda.</p>
       <div id="lista"></div>
     </section>
 
     <section id="aba-cadastro" class="caixa" hidden>
-      <form id="form-produto">
-        <label>Fotos (câmera ou galeria)
+      <h2 id="titulo-form">Nova peça</h2>
+      <form id="form-produto" method="post">
+        <label>Fotos da galeria
           <input type="file" id="fotos" accept="image/jpeg,image/png,image/webp" multiple></label>
+        <label>Tirar foto agora
+          <input type="file" id="camera" accept="image/*" capture="environment"></label>
         <div id="previas" class="previas"></div>
         <label>Nome <input name="nome" required></label>
         <label>Referência (vazio = automática) <input name="referencia"></label>
@@ -54,7 +58,8 @@
           <div id="tamanhos"></div>
           <button type="button" id="mais-tamanho" class="botao suave">Adicionar tamanho</button>
         </fieldset>
-        <button class="botao">Salvar peça</button>
+        <button class="botao" id="btn-salvar">Salvar peça</button>
+        <button type="button" class="botao suave" id="cancelar-edicao" hidden>Cancelar edição</button>
         <p id="aviso-produto" role="status"></p>
       </form>
     </section>
@@ -63,27 +68,14 @@
   <template id="modelo-tamanho">
     <div class="linha">
       <label>Tamanho <input name="tamanho" required></label>
-      <label>Quantidade <input name="quantidade" type="number" min="0" step="1" value="1" required></label>
+      <label>Na loja <input name="quantidade" type="number" min="0" step="1" value="1" required></label>
       <button type="button" class="remover" aria-label="Remover tamanho">×</button>
     </div>
   </template>
 
-  <template id="modelo-estoque">
-    <article class="item">
-      <h2>Nome da peça</h2>
-      <p>Referência, tamanho e quantidades aparecerão aqui.</p>
-      <div class="acoes">
-        <button class="botao" data-acao="reservar">Reservar</button>
-        <button class="botao" data-acao="vender">Vender</button>
-        <button class="botao suave" data-acao="vender-reserva">Vender reservada</button>
-        <button class="botao suave" data-acao="cancelar">Cancelar reserva</button>
-        <button class="botao suave" data-acao="estornar">Estornar venda</button>
-      </div>
-    </article>
-  </template>
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
-  <script src="js/config.js?v=3"></script>
-  <script src="js/admin.js?v=3"></script>
+  <script src="js/config.js?v=4"></script>
+  <script src="js/produtos.js?v=4"></script>
+  <script src="js/admin.js?v=4"></script>
 </body>
 </html>

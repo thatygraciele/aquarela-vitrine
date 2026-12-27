@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/logo.png">
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=2">
+  <link rel="stylesheet" href="css/styles.css?v=4">
 </head>
 <body>
   <header class="topo">
@@ -30,18 +30,9 @@
     <div id="grade" class="grade"></div>
   </main>
 
-  <template id="modelo-produto">
-    <article class="peca">
-      <div class="foto">Foto da peça</div>
-      <h2>Nome da peça</h2>
-      <p class="preco">R$ —</p>
-      <p class="tamanhos"><span>Tamanho</span></p>
-      <a class="botao zap" target="_blank" rel="noopener">Tenho interesse</a>
-    </article>
-  </template>
-
   <footer><a href="admin.html">Área da loja</a></footer>
-  <script src="js/config.js"></script>
-  <script src="js/vitrine.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+  <script src="js/config.js?v=4"></script>
+  <script src="js/vitrine.js?v=4"></script>
 </body>
 </html>
