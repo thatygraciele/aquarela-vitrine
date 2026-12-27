@@ -4,6 +4,7 @@
   const BALDE = "fotos-produtos";
   const form = $("form-produto");
   const campos = form.elements;
+  let pecas = [];
   let banco, editando = null, novas = [], antigas = [], apagarFotos = [], apagarTamanhos = [], ocupado = false;
 
   const aviso = t => { $("aviso-produto").textContent = t; };
@@ -178,7 +179,7 @@
     if (!confirm(`Excluir "${p.nome}" para sempre?`)) return;
     try {
       const r = verificar(await banco.from("produtos").delete().eq("id", p.id).select("id"));
-      if (!r.length) return avisoLista("Peças com venda ou reserva não podem ser excluídas.");
+      if (!r.length) return avisoLista("Há reserva ou venda antiga sem registro: esta peça não pode ser excluída.");
       if (p.fotos_produto.length)
         verificar(await banco.storage.from(BALDE).remove(p.fotos_produto.map(f => f.caminho)));
       if (editando === p.id) limpar();
@@ -205,10 +206,11 @@
           { p_tamanho_id: t.id, p_qtd: 1, ...extra }, `${texto}: 1 peça de "${p.nome}", tamanho ${t.tamanho}?`, bloco), suave));
       };
       acao(t.disponivel > 0, "Reservar", "reservar_peca");
-      acao(t.disponivel > 0, "Vender", "vender_peca", { p_da_reserva: false });
-      acao(t.reservada > 0, "Vender reservada", "vender_peca", { p_da_reserva: true });
+      if (t.disponivel > 0) acoes.append(botao("Vender", () => abrirVenda(p, t, false)));
+      if (t.reservada > 0) acoes.append(botao("Vender reservada", () => abrirVenda(p, t, true)));
       acao(t.reservada > 0, "Cancelar reserva", "cancelar_reserva", {}, true);
-      acao(t.vendida > 0, "Estornar venda", "estornar_venda", {}, true);
+      const registradas = (t.vendas || []).filter(v => !v.estornada_em).reduce((s, v) => s + v.quantidade, 0);
+      acao(t.vendida > registradas, "Estornar antiga", "estornar_venda", {}, true);
       bloco.append(acoes); item.append(bloco);
     }
     const rodape = el("div", "", "acoes tam");
@@ -224,12 +226,37 @@
 
   async function carregar() {
     const { data, error } = await banco.from("produtos")
-      .select("id, referencia, nome, descricao, preco, categoria, status, tamanhos_produto(id, tamanho, quantidade, reservada, vendida, disponivel), fotos_produto(id, caminho, ordem)")
+      .select("id, referencia, nome, descricao, preco, categoria, status, tamanhos_produto(id, tamanho, quantidade, reservada, vendida, disponivel, vendas(quantidade, estornada_em)), fotos_produto(id, caminho, ordem)")
       .order("criado_em", { ascending: false });
     if (error) return avisoLista(explicar(error));
-    $("sem-pecas").hidden = data.length > 0;
-    $("lista").replaceChildren(...data.map(cartao));
+    pecas = data;
+    opcoesTamanho();
+    filtrar();
   }
+
+  function opcoesTamanho() {
+    const s = $("e-tamanho"), atual = s.value;
+    const lista = [...new Set(pecas.flatMap(p => p.tamanhos_produto.map(t => t.tamanho)))]
+      .sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true }));
+    if (atual && !lista.includes(atual)) lista.push(atual);
+    s.replaceChildren(new Option("Todos os tamanhos", ""), ...lista.map(t => new Option(t, t)));
+    s.value = atual;
+  }
+  const simples = t => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  function filtrar() {
+    const busca = simples($("e-busca").value.trim()), cat = $("e-categoria").value,
+      tam = $("e-tamanho").value, sit = $("e-situacao").value;
+    const lista = pecas.filter(p => simples(p.nome).includes(busca) && (!cat || p.categoria === cat)
+      && (!sit || p.status === sit) && (!tam || p.tamanhos_produto.some(t => t.tamanho === tam)));
+    $("sem-pecas").hidden = lista.length > 0;
+    $("lista").replaceChildren(...lista.map(cartao));
+  }
+  for (const id of ["e-busca", "e-categoria", "e-tamanho", "e-situacao"]) $(id).oninput = filtrar;
+  $("e-limpar").onclick = () => {
+    for (const id of ["e-busca", "e-categoria", "e-tamanho", "e-situacao"]) $(id).value = "";
+    filtrar();
+  };
+  document.addEventListener("venda-alterada", async e => { await carregar(); avisoLista(e.detail); });
 
   $("mais-tamanho").onclick = () => linhaTamanho();
   $("cancelar-edicao").onclick = () => limpar();
