@@ -96,6 +96,227 @@ dialog { width: min(94vw, 480px); border: 2px solid var(--rosa); border-radius: 
 
 /* Pedidos */
 .abas { flex-wrap: wrap; }
+
+/* =====================================
+   SACOLA DE COMPRAS - AQUARELA
+===================================== */
+
+.carrinho-flutuante {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--acao);
+  color: #fff;
+  font: 700 1rem Nunito, sans-serif;
+  box-shadow: 0 4px 16px #4f215844;
+  cursor: pointer;
+}
+
+.carrinho-flutuante span {
+  display: grid;
+  place-items: center;
+  min-width: 25px;
+  height: 25px;
+  padding: 0 6px;
+  border-radius: 50%;
+  background: var(--amarelo);
+  color: var(--texto);
+  font-size: .85rem;
+}
+
+.carrinho-flutuante:hover {
+  transform: translateY(-2px);
+}
+
+#janela-carrinho {
+  width: min(94vw, 520px);
+  max-width: 520px;
+  max-height: 85vh;
+  padding: 0;
+  border: 2px solid var(--rosa);
+  border-radius: 1.4rem;
+  box-shadow: 0 10px 40px #4f215833;
+}
+
+#janela-carrinho::backdrop {
+  background: #24112b88;
+  backdrop-filter: blur(3px);
+}
+
+.conteudo-carrinho {
+  padding: 1.2rem;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.cabecalho-carrinho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.cabecalho-carrinho h2 {
+  margin: 0;
+  color: var(--acao);
+  font-size: 1.4rem;
+}
+
+.fechar-carrinho {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--rosa-claro);
+  color: var(--texto);
+  font-size: 1.8rem;
+  cursor: pointer;
+}
+
+.item-carrinho {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--rosa);
+}
+
+.item-carrinho strong {
+  font-family: Fredoka, sans-serif;
+  font-size: 1.1rem;
+}
+
+.item-carrinho p {
+  margin: .25rem 0;
+}
+
+.controles-carrinho {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-top: .6rem;
+}
+
+.controles-carrinho label {
+  flex: 1;
+  max-width: 130px;
+}
+
+.controles-carrinho input {
+  min-height: 44px;
+}
+
+.remover-carrinho {
+  min-height: 44px;
+  padding: .5rem .9rem;
+  border: 1px solid var(--rosa);
+  border-radius: 999px;
+  background: var(--rosa-claro);
+  color: var(--texto);
+  font: 700 .9rem Nunito, sans-serif;
+  cursor: pointer;
+}
+
+.subtotal-carrinho {
+  margin-top: .6rem !important;
+  font-weight: 700;
+}
+
+.total-carrinho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.2rem 0 .5rem;
+  padding-top: 1rem;
+  border-top: 2px solid var(--rosa);
+  font-size: 1.1rem;
+}
+
+.total-carrinho strong {
+  color: var(--acao);
+  font: 600 1.5rem Fredoka, sans-serif;
+}
+
+.aviso-carrinho {
+  padding: .7rem;
+  border-radius: .8rem;
+  background: var(--rosa-claro);
+  font-size: .9rem;
+  text-align: center;
+}
+
+.aviso-esgotado {
+  color: #a32929;
+  font-weight: 700;
+  font-size: .9rem;
+}
+
+.compra-peca {
+  display: grid;
+  gap: .55rem;
+  margin-top: .8rem;
+}
+
+.compra-peca label {
+  display: grid;
+  gap: .25rem;
+  font-size: .9rem;
+}
+
+.compra-peca select,
+.compra-peca input {
+  min-height: 44px;
+  padding: .5rem;
+}
+
+.compra-peca .botao {
+  margin-top: .2rem;
+}
+
+.descricao-peca {
+  font-size: .9rem;
+  margin: .3rem 0;
+}
+
+#finalizar-carrinho:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .carrinho-flutuante {
+    right: 12px;
+    bottom: 12px;
+    min-height: 50px;
+    padding: 10px 16px;
+  }
+
+  .conteudo-carrinho {
+    padding: 1rem;
+  }
+
+  #janela-carrinho {
+    max-height: 90vh;
+  }
+
+  .grade {
+    gap: .65rem;
+  }
+
+  .compra-peca .botao {
+    font-size: .85rem;
+  }
+}
+
 #janela-pedido fieldset { border-top: 2px solid var(--rosa); padding-top: .5rem; margin-bottom: .5rem; display: grid; gap: .5rem; }
 #janela-pedido select, #janela-pedido fieldset { min-width: 0; max-width: 100%; }
 #campos-pedido, #campos-entrega { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
