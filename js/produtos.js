@@ -24,6 +24,29 @@
   const abrirAba = nome => document.querySelector(`[data-aba="${nome}"]`).click();
   const urlFoto = caminho => banco.storage.from(BALDE).getPublicUrl(caminho).data.publicUrl;
 
+  // ---------- Preço ----------
+  let precoManual = false;
+  const reais = v => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  // Mínimo = (custo + taxa) x 1,50. Conta em centavos, arredondando para cima.
+  function minimo() {
+    const { custo, taxa } = campos;
+    if (custo.value === "" || taxa.value === "") return null;
+    const centavos = Math.round(custo.value * 100) + Math.round(taxa.value * 100);
+    return Math.ceil(centavos * 3 / 2) / 100;
+  }
+  function calcular() {
+    const m = minimo();
+    $("minimo").value = m === null ? "" : reais(m);
+    if (!precoManual) campos.preco.value = m > 0 ? m.toFixed(2) : "";
+    const abaixo = m !== null && campos.preco.value !== "" && Number(campos.preco.value) < m;
+    $("aviso-preco").textContent = abaixo ? "Atenção: o preço está abaixo do mínimo sugerido." : "";
+  }
+  campos.custo.addEventListener("input", calcular);
+  campos.taxa.addEventListener("input", calcular);
+  campos.preco.addEventListener("input", () => { precoManual = campos.preco.value !== ""; calcular(); });
+  // Ao sair do campo vazio, volta a sugestão
+  campos.preco.addEventListener("change", calcular);
+
   // ---------- Formulário ----------
   function linhaTamanho(t) {
     const linha = $("modelo-tamanho").content.firstElementChild.cloneNode(true);
@@ -66,10 +89,14 @@
     antigas = p ? [...p.fotos_produto].sort((a, b) => a.ordem - b.ordem) : [];
     $("tamanhos").replaceChildren();
     if (p) {
-      for (const c of ["nome", "referencia", "preco", "categoria", "descricao"]) campos[c].value = p[c];
+      for (const c of ["nome", "referencia", "custo", "taxa", "preco", "categoria", "descricao"]) campos[c].value = p[c] ?? "";
       p.tamanhos_produto.forEach(linhaTamanho);
     }
     if (!p || !p.tamanhos_produto.length) linhaTamanho();
+    // Peça nova exige custo e taxa; as antigas podem ser editadas sem eles
+    campos.custo.required = campos.taxa.required = !p;
+    precoManual = !!p; // na edição, o preço atual não é sobrescrito
+    calcular();
     $("titulo-form").textContent = p ? "Editar peça" : "Nova peça";
     $("cancelar-edicao").hidden = !p;
     desenharFotos(); aviso("");
@@ -105,7 +132,9 @@
 
     const produto = {
       nome: campos.nome.value.trim(), descricao: campos.descricao.value.trim(),
-      preco: Number(campos.preco.value), categoria: campos.categoria.value
+      preco: Number(campos.preco.value), categoria: campos.categoria.value,
+      custo: campos.custo.value === "" ? null : Number(campos.custo.value),
+      taxa: campos.taxa.value === "" ? null : Number(campos.taxa.value)
     };
     const ref = campos.referencia.value.trim().toUpperCase();
     if (ref) produto.referencia = ref;
@@ -226,7 +255,7 @@
 
   async function carregar() {
     const { data, error } = await banco.from("produtos")
-      .select("id, referencia, nome, descricao, preco, categoria, status, tamanhos_produto(id, tamanho, quantidade, reservada, vendida, disponivel, vendas(quantidade, estornada_em)), fotos_produto(id, caminho, ordem)")
+      .select("id, referencia, nome, descricao, preco, custo, taxa, categoria, status, tamanhos_produto(id, tamanho, quantidade, reservada, vendida, disponivel, vendas(quantidade, estornada_em)), fotos_produto(id, caminho, ordem)")
       .order("criado_em", { ascending: false });
     if (error) return avisoLista(explicar(error));
     pecas = data;
