@@ -321,3 +321,53 @@ dialog { width: min(94vw, 480px); border: 2px solid var(--rosa); border-radius: 
 #janela-pedido select, #janela-pedido fieldset { min-width: 0; max-width: 100%; }
 #campos-pedido, #campos-entrega { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
 .grupo-data { margin-top: 1.2rem; }
+
+/* Miniaturas das peças na sacola */
+.item-carrinho {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.foto-item-carrinho {
+  width: 76px;
+  height: 90px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 9px;
+  background: #f7f1f7;
+}
+
+.foto-item-carrinho.sem-foto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: #777;
+  text-align: center;
+}
+
+.detalhes-item-carrinho {
+  flex: 1;
+  min-width: 0;
+}
+
+.detalhes-item-carrinho strong {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.detalhes-item-carrinho p {
+  margin: 5px 0;
+}
+
+@media (max-width: 480px) {
+  .foto-item-carrinho {
+    width: 65px;
+    height: 80px;
+  }
+
+  .item-carrinho {
+    gap: 9px;
+  }
+}
