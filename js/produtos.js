@@ -230,14 +230,18 @@
       const bloco = el("div", "", "tam");
       bloco.append(el("p", `Tamanho ${t.tamanho}: ${t.disponivel} livre(s), ${t.reservada} reservada(s), ${t.vendida} vendida(s)`));
       const acoes = el("div", "", "acoes");
+      // Reservas de pedido são tratadas na aba Pedidos; o restante é "avulso"
+      const emPedido = (t.pedido_itens || []).filter(i => i.pedidos?.status === "reservado").reduce((s, i) => s + i.quantidade, 0);
+      const avulsa = t.reservada - emPedido;
+      if (emPedido) bloco.append(el("p", `${emPedido} reservada(s) em pedido`));
       const acao = (mostrar, texto, funcao, extra, suave) => {
         if (mostrar) acoes.append(botao(texto, () => movimentar(funcao,
           { p_tamanho_id: t.id, p_qtd: 1, ...extra }, `${texto}: 1 peça de "${p.nome}", tamanho ${t.tamanho}?`, bloco), suave));
       };
-      acao(t.disponivel > 0, "Reservar", "reservar_peca");
+      if (t.disponivel > 0) acoes.append(botao("Reservar", () => abrirReserva(t.id)));
       if (t.disponivel > 0) acoes.append(botao("Vender", () => abrirVenda(p, t, false)));
-      if (t.reservada > 0) acoes.append(botao("Vender reservada", () => abrirVenda(p, t, true)));
-      acao(t.reservada > 0, "Cancelar reserva", "cancelar_reserva", {}, true);
+      if (avulsa > 0) acoes.append(botao("Vender reservada", () => abrirVenda(p, { ...t, reservada: avulsa }, true)));
+      acao(avulsa > 0, "Cancelar reserva", "cancelar_reserva", {}, true);
       const registradas = (t.vendas || []).filter(v => !v.estornada_em).reduce((s, v) => s + v.quantidade, 0);
       acao(t.vendida > registradas, "Estornar antiga", "estornar_venda", {}, true);
       bloco.append(acoes); item.append(bloco);
@@ -255,7 +259,7 @@
 
   async function carregar() {
     const { data, error } = await banco.from("produtos")
-      .select("id, referencia, nome, descricao, preco, custo, taxa, categoria, status, tamanhos_produto(id, tamanho, quantidade, reservada, vendida, disponivel, vendas(quantidade, estornada_em)), fotos_produto(id, caminho, ordem)")
+      .select("id, referencia, nome, descricao, preco, custo, taxa, categoria, status, tamanhos_produto(id, tamanho, quantidade, reservada, vendida, disponivel, vendas(quantidade, estornada_em), pedido_itens(quantidade, pedidos(status))), fotos_produto(id, caminho, ordem)")
       .order("criado_em", { ascending: false });
     if (error) return avisoLista(explicar(error));
     pecas = data;
