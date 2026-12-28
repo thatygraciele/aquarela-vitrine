@@ -58,6 +58,17 @@
       soma + Number(item.preco) * item.quantidade, 0);
   }
 
+  function primeiraFoto(produto) {
+    const fotos = [...(produto.fotos_produto || [])]
+      .sort((a, b) => Number(a.ordem || 0) - Number(b.ordem || 0));
+
+    if (!fotos.length) return "";
+
+    return banco.storage
+      .from("fotos-produtos")
+      .getPublicUrl(fotos[0].caminho).data.publicUrl || "";
+  }
+
   function sincronizarSacola() {
     for (const item of sacola) {
       const produto = pecas.find(p => p.id === item.produtoId);
@@ -73,6 +84,7 @@
       item.tamanho = tamanho.tamanho;
       item.preco = Number(produto.preco);
       item.disponivel = Number(tamanho.disponivel);
+      item.foto = primeiraFoto(produto);
     }
     salvarSacola();
   }
@@ -95,7 +107,6 @@
         foto.append(img);
       }
     }
-
     item.append(foto);
 
     if (fotos.length > 1) {
@@ -115,7 +126,6 @@
 
     const disponiveis = (p.tamanhos_produto || [])
       .filter(t => Number(t.disponivel) > 0);
-
     const grupo = el("div", "", "compra-peca");
 
     if (!disponiveis.length) {
@@ -153,7 +163,6 @@
 
     const adicionar = el("button", "Adicionar à sacola 🛍️", "botao");
     adicionar.type = "button";
-
     adicionar.addEventListener("click", () => {
       const tamanho = disponiveis.find(t => t.id === select.value);
       const qtd = Number(quantidade.value);
@@ -172,8 +181,8 @@
       const existente = sacola.find(i =>
         i.produtoId === p.id && i.tamanhoId === tamanho.id
       );
-
       const total = (existente?.quantidade || 0) + qtd;
+      const fotoUrl = primeiraFoto(p);
 
       if (total > Number(tamanho.disponivel)) {
         alert(`Você já tem esse tamanho na sacola. Temos ${tamanho.disponivel} unidade(s) disponíveis no total.`);
@@ -182,6 +191,7 @@
 
       if (existente) {
         existente.quantidade = total;
+        existente.foto = fotoUrl;
       } else {
         sacola.push({
           produtoId: p.id,
@@ -191,7 +201,8 @@
           tamanho: tamanho.tamanho,
           preco: Number(p.preco),
           quantidade: qtd,
-          disponivel: Number(tamanho.disponivel)
+          disponivel: Number(tamanho.disponivel),
+          foto: fotoUrl
         });
       }
 
@@ -202,7 +213,6 @@
 
     grupo.append(rotulo, rotuloQtd, adicionar);
     item.append(grupo);
-
     return item;
   }
 
@@ -266,7 +276,20 @@
     for (const item of sacola) {
       const linha = el("article", "", "item-carrinho");
 
-      linha.append(
+      // Miniatura da peça
+      if (item.foto) {
+        const img = document.createElement("img");
+        img.src = item.foto;
+        img.alt = `Foto de ${item.nome}`;
+        img.loading = "lazy";
+        img.className = "foto-item-carrinho";
+        linha.append(img);
+      } else {
+        linha.append(el("div", "Sem foto", "foto-item-carrinho sem-foto"));
+      }
+
+      const detalhes = el("div", "", "detalhes-item-carrinho");
+      detalhes.append(
         el("strong", item.nome),
         el("p", `Tamanho: ${item.tamanho}`),
         el("p", `${reais(item.preco)} cada`)
@@ -275,7 +298,6 @@
       const controles = el("div", "", "controles-carrinho");
       const rotulo = el("label", "Quantidade");
       const qtd = document.createElement("input");
-
       qtd.type = "number";
       qtd.min = "1";
       qtd.max = String(Math.max(1, Number(item.disponivel) || 1));
@@ -286,17 +308,14 @@
       qtd.addEventListener("change", () => {
         const nova = Number(qtd.value);
         const max = Number(item.disponivel);
-
         if (!Number.isInteger(nova) || nova < 1 || nova > max) {
           alert(`A quantidade disponível para esse tamanho é ${max}.`);
           qtd.value = String(item.quantidade);
           return;
         }
-
         item.quantidade = nova;
         salvarSacola();
       });
-
       rotulo.append(qtd);
 
       const remover = el("button", "Remover", "remover-carrinho");
@@ -309,16 +328,16 @@
       });
 
       controles.append(rotulo, remover);
-      linha.append(controles);
-
-      linha.append(el("p", `Subtotal: ${reais(item.preco * item.quantidade)}`, "subtotal-carrinho"));
+      detalhes.append(controles);
+      detalhes.append(el("p", `Subtotal: ${reais(item.preco * item.quantidade)}`, "subtotal-carrinho"));
 
       if (!Number(item.disponivel)) {
-        linha.append(el("p", "Peça indisponível. Remova este item para continuar.", "aviso-esgotado"));
+        detalhes.append(el("p", "Peça indisponível. Remova este item para continuar.", "aviso-esgotado"));
       } else if (item.quantidade > Number(item.disponivel)) {
-        linha.append(el("p", `Disponibilidade atual: ${item.disponivel} unidade(s). Ajuste a quantidade.`, "aviso-esgotado"));
+        detalhes.append(el("p", `Disponibilidade atual: ${item.disponivel} unidade(s). Ajuste a quantidade.`, "aviso-esgotado"));
       }
 
+      linha.append(detalhes);
       lista.append(linha);
     }
 
@@ -340,17 +359,14 @@
   // ---------- Conferência atual do estoque ----------
   async function conferirDisponibilidade() {
     const ids = [...new Set(sacola.map(i => i.produtoId))];
-
     if (!ids.length) return false;
 
     const { data, error } = await banco.from("produtos")
-      .select("id, referencia, nome, preco, status, tamanhos_produto(id, tamanho, disponivel)")
+      .select("id, referencia, nome, preco, status, tamanhos_produto(id, tamanho, disponivel), fotos_produto(caminho, ordem)")
       .in("id", ids);
-
     if (error) throw error;
 
     const mudou = new Set();
-
     for (const item of sacola) {
       const produto = data.find(p => p.id === item.produtoId);
       const tamanho = produto?.tamanhos_produto?.find(t => t.id === item.tamanhoId);
@@ -365,38 +381,33 @@
         item.nome !== produto.nome ||
         Number(item.preco) !== Number(produto.preco) ||
         item.quantidade > Number(tamanho.disponivel)
-      ) {
-        mudou.add(item);
-      }
+      ) mudou.add(item);
 
       item.nome = produto.nome;
       item.referencia = produto.referencia;
       item.tamanho = tamanho.tamanho;
       item.preco = Number(produto.preco);
       item.disponivel = Number(tamanho.disponivel);
+      item.foto = primeiraFoto(produto);
     }
 
     if (mudou.size) {
       salvarSacola();
       return true;
     }
-
     return false;
   }
 
   // ---------- Finalização pelo WhatsApp ----------
   $("finalizar-carrinho").addEventListener("click", async () => {
     const numero = String(WHATSAPP || "").replace(/\D/g, "");
-
     if (!numero) {
       alert("O WhatsApp da loja ainda não está configurado.");
       return;
     }
-
     if (!sacola.length) return;
 
     const aba = window.open("about:blank", "_blank");
-
     if (!aba) {
       alert("Permita a abertura de janelas para continuar pelo WhatsApp.");
       return;
@@ -408,7 +419,6 @@
 
     try {
       const mudou = await conferirDisponibilidade();
-
       if (mudou) {
         aba.close();
         alert("A disponibilidade ou o preço de uma ou mais peças mudou. Confira sua sacola e tente novamente.");
@@ -416,11 +426,9 @@
       }
 
       const codigo = "AH-" + Date.now().toString().slice(-8);
-
       const linhas = sacola.map(item =>
         `• ${item.nome} — Tam. ${item.tamanho} — ${item.quantidade} un. — ${reais(item.preco)} cada — Subtotal: ${reais(item.preco * item.quantidade)}`
       );
-
       const mensagem = [
         "Oi, Aquarela! 💕",
         "",
@@ -482,7 +490,6 @@
     }
 
     const atual = JSON.stringify(data);
-
     if (atual === anterior) return;
 
     anterior = atual;
