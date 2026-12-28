@@ -7,7 +7,7 @@
   <title>Painel | Aquarela Moda Kids</title>
   <link rel="icon" href="assets/logo.png">
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=5">
+  <link rel="stylesheet" href="css/styles.css?v=7">
   <style>.sair { border: 0; background: none; color: var(--acao); font: inherit; text-decoration: underline; cursor: pointer; min-height: 44px; }</style>
 </head>
 <body class="admin">
@@ -29,6 +29,8 @@
       <button data-aba="estoque" aria-pressed="true">Estoque</button>
       <button data-aba="cadastro" aria-pressed="false">Nova peça</button>
       <button data-aba="vendas" aria-pressed="false">Vendas</button>
+      <button data-aba="pedidos" aria-pressed="false">Pedidos</button>
+      <button data-aba="entregas" aria-pressed="false">Entregas</button>
     </nav>
 
     <section id="aba-estoque" class="caixa">
@@ -92,9 +94,36 @@
       <label>Data da venda <input name="data" type="date" required></label>
       <label class="marcar"><input name="presente" type="checkbox"> Foi presente</label>
       <label>Observações <textarea name="observacoes" rows="2"></textarea></label>
+      <label id="rotulo-recebimento">Como a cliente vai receber? <select name="recebimento"><option value="levou">Leva agora</option><option value="retirar">Buscar depois</option><option value="entregar">Entregar</option></select></label>
+      <div id="campos-entrega" hidden>
+        <label>Telefone <input name="telefone" type="tel"></label>
+        <label id="rotulo-endereco">Endereço de entrega <textarea name="endereco" rows="2"></textarea></label>
+        <label>Data combinada (pode ficar vazia) <input name="data_combinada" type="date"></label>
+        <label>Observações da entrega ou retirada <textarea name="obs_entrega" rows="2"></textarea></label>
+      </div>
       <button class="botao" id="btn-venda">Confirmar venda</button>
       <button type="button" class="botao suave" id="fechar-venda">Voltar</button>
       <p id="aviso-venda" role="status"></p>
+    </form>
+  </dialog>
+
+  <section id="aba-pedidos" class="caixa" hidden>
+      <div class="filtros">
+        <button type="button" class="botao" id="nova-reserva">Nova reserva</button>
+        <input type="search" id="p-busca" placeholder="Buscar cliente" aria-label="Buscar cliente">
+        <select id="p-situacao" aria-label="Situação"></select>
+      </div>
+      <p id="aviso-pedidos" role="status"></p><div id="lista-pedidos"></div>
+    </section>
+    <section id="aba-entregas" class="caixa" hidden><div id="lista-entregas"></div></section>
+
+  <dialog id="janela-pedido">
+    <form id="form-pedido" method="post">
+      <h2 id="titulo-pedido"></h2>
+      <div id="campos-pedido"></div>
+      <button class="botao" id="btn-pedido">Confirmar</button>
+      <button type="button" class="botao suave" id="fechar-pedido">Voltar</button>
+      <p id="aviso-pedido" role="status"></p>
     </form>
   </dialog>
 
@@ -108,8 +137,9 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
   <script src="js/config.js?v=5"></script>
-  <script src="js/produtos.js?v=6"></script>
-  <script src="js/vendas.js?v=5"></script>
+  <script src="js/produtos.js?v=7"></script>
+  <script src="js/vendas.js?v=8"></script>
+  <script src="js/pedidos.js?v=8"></script>
   <script src="js/admin.js?v=5"></script>
 </body>
 </html>
