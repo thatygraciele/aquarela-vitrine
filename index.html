@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -8,38 +9,105 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/logo.png">
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=5">
+  <link rel="stylesheet" href="css/styles.css?v=6">
 </head>
 <body>
   <header class="topo">
-    <h1><span class="logo"><img src="assets/logo.png" alt="Aquarela Moda Kids" width="1080" height="1350"></span></h1>
+    <h1>
+      <span class="logo">
+        <img src="assets/logo.png" alt="Aquarela Moda Kids" width="1080" height="1350">
+      </span>
+    </h1>
     <p>Vestindo bem quem a gente ama!</p>
   </header>
 
   <nav class="paleta" aria-label="Categorias">
-    <button aria-pressed="true" data-categoria="">Tudo</button>
-    <button aria-pressed="false" data-categoria="Meninas">Meninas</button>
-    <button aria-pressed="false" data-categoria="Meninos">Meninos</button>
-    <button aria-pressed="false" data-categoria="Calçados">Calçados</button>
-    <button aria-pressed="false" data-categoria="Acessórios">Acessórios</button>
-    <button aria-pressed="false" data-categoria="Promoções">Promoções</button>
+    <button type="button" aria-pressed="true" data-categoria="">Tudo</button>
+    <button type="button" aria-pressed="false" data-categoria="Meninas">Meninas</button>
+    <button type="button" aria-pressed="false" data-categoria="Meninos">Meninos</button>
+    <button type="button" aria-pressed="false" data-categoria="Calçados">Calçados</button>
+    <button type="button" aria-pressed="false" data-categoria="Acessórios">Acessórios</button>
+    <button type="button" aria-pressed="false" data-categoria="Promoções">Promoções</button>
   </nav>
 
   <main>
     <div class="filtros">
       <input type="search" id="f-busca" placeholder="Buscar por nome" aria-label="Buscar por nome">
-      
-      <select id="f-tamanho" aria-label="Tamanho"><option value="">Todos os tamanhos</option></select>
-      <select id="f-ordem" aria-label="Ordenar"><option value="">Mais recentes</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option></select>
+
+      <select id="f-tamanho" aria-label="Tamanho">
+        <option value="">Todos os tamanhos</option>
+      </select>
+
+      <select id="f-ordem" aria-label="Ordenar">
+        <option value="">Mais recentes</option>
+        <option value="menor">Menor preço</option>
+        <option value="maior">Maior preço</option>
+      </select>
+
       <button type="button" id="f-limpar" class="botao suave">Limpar filtros</button>
     </div>
+
     <p id="vazio" class="vazio">Em breve, novidades por aqui.</p>
     <div id="grade" class="grade"></div>
   </main>
 
-  <footer><a href="admin.html">Área da loja</a></footer>
+  <!-- Sacolinha flutuante -->
+  <button
+    type="button"
+    id="abrir-carrinho"
+    class="carrinho-flutuante"
+    aria-label="Abrir sacola de compras"
+    aria-haspopup="dialog"
+    aria-controls="janela-carrinho">
+    🛍️ Minha sacola
+    <span id="contador-carrinho" aria-live="polite">0</span>
+  </button>
+
+  <!-- Janela da sacola -->
+  <dialog id="janela-carrinho" aria-labelledby="titulo-carrinho">
+    <div class="conteudo-carrinho">
+      <header class="cabecalho-carrinho">
+        <h2 id="titulo-carrinho">Minha sacola 💕</h2>
+        <button
+          type="button"
+          id="fechar-carrinho"
+          class="fechar-carrinho"
+          aria-label="Fechar sacola">×</button>
+      </header>
+
+      <p id="carrinho-vazio" class="vazio">
+        Sua sacola ainda está vazia. Que tal escolher algumas peças?
+      </p>
+
+      <div id="lista-carrinho" aria-live="polite"></div>
+
+      <div id="resumo-carrinho" hidden>
+        <div class="total-carrinho">
+          <span>Total:</span>
+          <strong id="total-carrinho">R$ 0,00</strong>
+        </div>
+
+        <p class="aviso-carrinho">
+          A disponibilidade das peças será confirmada pelo WhatsApp.
+        </p>
+
+        <button
+          type="button"
+          id="finalizar-carrinho"
+          class="botao"
+          disabled>
+          Finalizar pelo WhatsApp
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <footer>
+    <a href="admin.html">Área da loja</a>
+  </footer>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
   <script src="js/config.js?v=5"></script>
-  <script src="js/vitrine.js?v=5"></script>
+  <script src="js/vitrine.js?v=6"></script>
 </body>
 </html>
