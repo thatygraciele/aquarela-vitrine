@@ -54,7 +54,11 @@
         <div id="previas" class="previas"></div>
         <label>Nome <input name="nome" required></label>
         <label>Referência (vazio = automática) <input name="referencia"></label>
-        <label>Preço (R$) <input name="preco" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+        <label>Custo da peça (R$) <input name="custo" type="number" min="0" step="0.01" inputmode="decimal"></label>
+        <label>Taxa por peça (R$) <input name="taxa" type="number" min="0" step="0.01" inputmode="decimal"></label>
+        <label>Preço mínimo sugerido <input id="minimo" readonly tabindex="-1" placeholder="Informe custo e taxa"></label>
+        <label>Preço de venda (R$) <input name="preco" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+        <p id="aviso-preco" role="status"></p>
         <label>Categoria
           <select name="categoria" required>
             <option value="">Escolha</option><option>Meninas</option><option>Meninos</option>
@@ -104,7 +108,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
   <script src="js/config.js?v=5"></script>
-  <script src="js/produtos.js?v=5"></script>
+  <script src="js/produtos.js?v=6"></script>
   <script src="js/vendas.js?v=5"></script>
   <script src="js/admin.js?v=5"></script>
 </body>
