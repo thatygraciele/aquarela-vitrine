@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -65,14 +66,28 @@
       <div class="filtros">
         <label for="dashboard-periodo">Período</label>
         <select id="dashboard-periodo">
-          <option value="mes">Este mês</option>
+          <option value="hoje">Hoje</option>
+          <option value="mes" selected>Este mês</option>
           <option value="30dias">Últimos 30 dias</option>
           <option value="ano">Este ano</option>
+          <option value="personalizado">Personalizado</option>
         </select>
 
         <button type="button" id="dashboard-atualizar" class="botao suave">
           Atualizar dados
         </button>
+      </div>
+
+      <div id="dashboard-datas" class="dash-datas" hidden>
+        <label>
+          Data inicial
+          <input type="date" id="dashboard-data-inicio">
+        </label>
+
+        <label>
+          Data final
+          <input type="date" id="dashboard-data-fim">
+        </label>
       </div>
 
       <p id="dashboard-aviso" role="status"></p>
