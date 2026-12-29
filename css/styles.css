@@ -807,3 +807,11 @@ dialog { width: min(94vw, 480px); border: 2px solid var(--rosa); border-radius: 
     height: 180px;
   }
 }
+/* Ajuste das barras do gráfico no celular */
+.dash-grafico {
+  justify-content: flex-start;
+}
+
+.dash-coluna {
+  flex: 0 0 58px;
+}
