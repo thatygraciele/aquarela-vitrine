@@ -366,7 +366,170 @@ dialog { width: min(94vw, 480px); border: 2px solid var(--rosa); border-radius: 
     width: 65px;
     height: 80px;
   }
+/* ---------- DASHBOARD AQUARELA ---------- */
 
+#aba-dashboard {
+  max-width: 1100px;
+  margin: 20px auto;
+}
+
+#aba-dashboard > h2 {
+  color: var(--texto);
+  margin-top: 0;
+}
+
+#aba-dashboard .filtros {
+  align-items: end;
+  margin-bottom: 20px;
+}
+
+#aba-dashboard .filtros label {
+  margin: 0;
+}
+
+#dashboard-periodo {
+  min-width: 160px;
+}
+
+.dash-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+  margin: 18px 0 24px;
+}
+
+.dash-card {
+  background: var(--branco);
+  border: 2px solid var(--rosa);
+  border-radius: 16px;
+  padding: 18px;
+  min-width: 0;
+}
+
+.dash-card-rosa {
+  border-color: var(--rosa);
+}
+
+.dash-card-verde {
+  border-color: var(--verde);
+}
+
+.dash-card-azul {
+  border-color: var(--azul);
+}
+
+.dash-card-amarelo {
+  border-color: var(--amarelo);
+}
+
+.dash-card-titulo {
+  color: var(--texto);
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.dash-card-valor {
+  color: var(--acao);
+  font-family: 'Fredoka', sans-serif;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.dash-card-detalhe {
+  color: var(--texto);
+  font-size: 0.85rem;
+  margin-top: 8px;
+}
+
+.dash-bloco {
+  background: var(--branco);
+  border: 1px solid var(--rosa);
+  border-radius: 16px;
+  padding: 18px;
+  margin: 18px 0;
+}
+
+.dash-bloco h3 {
+  color: var(--texto);
+  font-family: 'Fredoka', sans-serif;
+  margin: 0 0 16px;
+}
+
+.dash-barras {
+  display: grid;
+  gap: 15px;
+}
+
+.dash-barra-item {
+  min-width: 0;
+}
+
+.dash-barra-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  color: var(--texto);
+  font-size: 0.9rem;
+}
+
+.dash-barra-cabecalho strong {
+  text-align: right;
+}
+
+.dash-barra-fundo {
+  height: 12px;
+  background: var(--rosa-claro);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.dash-barra-preenchida {
+  height: 100%;
+  background: var(--acao);
+  border-radius: 20px;
+}
+
+.dash-vazio {
+  color: var(--texto);
+  padding: 12px 0;
+}
+
+.dash-observacao {
+  color: var(--texto);
+  background: var(--rosa-claro);
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 0.9rem;
+  margin-top: 14px;
+}
+
+@media (max-width: 600px) {
+  #aba-dashboard {
+    margin: 10px;
+    padding: 14px;
+  }
+
+  .dash-grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .dash-card {
+    padding: 12px;
+  }
+
+  .dash-card-valor {
+    font-size: 1.4rem;
+  }
+
+  .dash-bloco {
+    padding: 13px;
+  }
+}
   .item-carrinho {
     gap: 9px;
   }
