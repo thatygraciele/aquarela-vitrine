@@ -19,6 +19,85 @@
       cursor: pointer;
       min-height: 44px;
     }
+
+    /* FINANCEIRO */
+    .financeiro-total {
+      background: var(--rosa-claro);
+      color: var(--texto);
+      padding: 20px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 16px 0;
+    }
+
+    .financeiro-total strong {
+      font-size: 1.8rem;
+    }
+
+    .financeiro-saldos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .financeiro-cartao,
+    .financeiro-movimento {
+      border: 1px solid #eaddea;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      background: white;
+    }
+
+    .financeiro-cartao {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .financeiro-cartao-nome {
+      color: var(--texto);
+      font-weight: 700;
+    }
+
+    .financeiro-cartao-valor {
+      font-size: 1.35rem;
+    }
+
+    .financeiro-movimento {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .financeiro-detalhes {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .financeiro-entrada {
+      color: #16834a;
+      white-space: nowrap;
+    }
+
+    .financeiro-saida {
+      color: #b42318;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 520px) {
+      .financeiro-movimento {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
   </style>
 </head>
 <body class="admin">
@@ -57,6 +136,7 @@
       <button data-aba="vendas" aria-pressed="false">Vendas</button>
       <button data-aba="pedidos" aria-pressed="false">Pedidos</button>
       <button data-aba="entregas" aria-pressed="false">Entregas</button>
+      <button data-aba="financeiro" aria-pressed="false">Financeiro</button>
     </nav>
 
     <!-- DASHBOARD -->
@@ -288,6 +368,104 @@
     <div id="lista-entregas"></div>
   </section>
 
+  <!-- FINANCEIRO -->
+  <section id="aba-financeiro" class="caixa" hidden>
+    <h2>Financeiro da Aquarela</h2>
+
+    <p id="financeiro-aviso" role="status"></p>
+
+    <div class="financeiro-total">
+      <span>Patrimônio total da loja</span>
+      <strong id="financeiro-total">R$ 0,00</strong>
+    </div>
+
+    <h3>Saldo por conta</h3>
+    <div id="financeiro-saldos" class="financeiro-saldos"></div>
+
+    <button type="button" class="botao suave" id="financeiro-atualizar">
+      Atualizar saldos e histórico
+    </button>
+
+    <hr>
+
+    <h3>Registrar movimentação</h3>
+
+    <form id="form-financeiro-movimento" method="post">
+      <label>Tipo de movimentação
+        <select id="f-tipo" required>
+          <option value="entrada">Entrada</option>
+          <option value="despesa">Despesa</option>
+          <option value="retirada">Retirada de sócia</option>
+        </select>
+      </label>
+
+      <label>Conta
+        <select id="f-conta" required></select>
+      </label>
+
+      <label>Valor (R$)
+        <input id="f-valor" type="number" min="0.01" step="0.01" inputmode="decimal" required>
+      </label>
+
+      <label>Categoria
+        <input id="f-categoria" maxlength="100" placeholder="Ex.: embalagem, fornecedor, venda">
+      </label>
+
+      <label>Descrição
+        <input id="f-descricao" maxlength="500" placeholder="Detalhes da movimentação">
+      </label>
+
+      <div id="f-responsavel-area" hidden>
+        <label>Quem está retirando?
+          <select id="f-responsavel">
+            <option value="">Escolha</option>
+            <option value="tati">Tati</option>
+            <option value="renata">Renata</option>
+          </select>
+        </label>
+      </div>
+
+      <label>Data
+        <input id="f-data" type="date" required>
+      </label>
+
+      <button class="botao" id="f-salvar">Registrar movimentação</button>
+    </form>
+
+    <hr>
+
+    <h3>Transferir entre contas</h3>
+
+    <form id="form-financeiro-transferencia" method="post">
+      <label>Conta de origem
+        <select id="f-origem" required></select>
+      </label>
+
+      <label>Conta de destino
+        <select id="f-destino" required></select>
+      </label>
+
+      <label>Valor (R$)
+        <input id="f-valor-transferencia" type="number" min="0.01" step="0.01" inputmode="decimal" required>
+      </label>
+
+      <label>Descrição
+        <input id="f-descricao-transferencia" maxlength="500" placeholder="Ex.: dinheiro entregue para Tati">
+      </label>
+
+      <label>Data
+        <input id="f-data-transferencia" type="date" required>
+      </label>
+
+      <button class="botao" id="f-transferir">Confirmar transferência</button>
+    </form>
+
+    <hr>
+
+    <h3>Histórico financeiro</h3>
+    <div id="financeiro-historico"></div>
+  </section>
+
   <dialog id="janela-pedido">
     <form id="form-pedido" method="post">
       <h2 id="titulo-pedido"></h2>
@@ -314,6 +492,7 @@
   <script src="js/vendas.js?v=8"></script>
   <script src="js/pedidos.js?v=8"></script>
   <script src="js/dashboard.js?v=1"></script>
+  <script src="js/financeiro.js?v=1"></script>
   <script src="js/admin.js?v=5"></script>
 
 </body>
