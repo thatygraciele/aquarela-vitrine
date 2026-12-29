@@ -16,11 +16,8 @@
   const inteiro = valor => Number(valor || 0).toLocaleString("pt-BR");
 
   const escapar = valor => String(valor ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
   })[c]);
 
   function dataLocal(data) {
@@ -34,7 +31,6 @@
     const hoje = new Date();
     const fim = dataLocal(hoje);
     const opcao = $("dashboard-periodo")?.value || "mes";
-
     let inicio = new Date(hoje);
 
     if (opcao === "30dias") {
@@ -54,31 +50,31 @@
 
     for (let inicio = 0; ; inicio += tamanhoPagina) {
       const { data, error } = await queryBase.range(
-        inicio,
-        inicio + tamanhoPagina - 1
+        inicio, inicio + tamanhoPagina - 1
       );
 
       if (error) throw error;
-
       resultado.push(...(data || []));
-
       if (!data || data.length < tamanhoPagina) break;
     }
 
     return resultado;
   }
 
-  function cartao(titulo, valor, detalhe, classe = "") {
+  function cartao(titulo, valor, detalhe, cor, icone) {
     return `
-      <article class="dash-card ${classe}">
-        <span class="dash-card-titulo">${titulo}</span>
+      <article class="dash-card dash-card-${cor}">
+        <div class="dash-card-topo">
+          <span class="dash-card-titulo">${titulo}</span>
+          <span class="dash-icone" aria-hidden="true">${icone}</span>
+        </div>
         <strong class="dash-card-valor">${valor}</strong>
         <small class="dash-card-detalhe">${detalhe}</small>
       </article>
     `;
   }
 
-  function barra(titulo, valor, maximo, detalhe) {
+  function barra(titulo, valor, maximo, detalhe, posicao = "") {
     const percentual = maximo > 0
       ? Math.max(2, Math.round(valor / maximo * 100))
       : 0;
@@ -90,7 +86,8 @@
           <span>${escapar(detalhe)}</span>
         </div>
         <div class="dash-barra-fundo">
-          <div class="dash-barra-preenchida" style="width:${percentual}%"></div>
+          <div class="dash-barra-preenchida ${posicao}"
+            style="width:${percentual}%"></div>
         </div>
       </div>
     `;
@@ -101,11 +98,49 @@
     if (aviso) aviso.textContent = mensagem;
   }
 
+  function graficoFaturamento(vendas) {
+    const dias = {};
+
+    vendas.forEach(v => {
+      const dia = v.data_venda;
+      dias[dia] = (dias[dia] || 0) + Number(v.valor_final || 0);
+    });
+
+    const registros = Object.entries(dias).sort((a, b) =>
+      a[0].localeCompare(b[0])
+    );
+
+    if (!registros.length) {
+      return `<p class="dash-vazio">Ainda não há faturamento neste período.</p>`;
+    }
+
+    const maior = Math.max(...registros.map(item => item[1]), 1);
+
+    return `
+      <div class="dash-grafico">
+        ${registros.map(([dia, valor]) => {
+          const altura = Math.max(5, Math.round(valor / maior * 100));
+          const data = dia.split("-").reverse().slice(0, 2).join("/");
+          return `
+            <div class="dash-coluna">
+              <strong title="${reais(valor)}">${reais(valor)}</strong>
+              <div class="dash-coluna-fundo">
+                <div class="dash-coluna-preenchida"
+                  style="height:${altura}%"></div>
+              </div>
+              <small>${data}</small>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+  }
+
   async function carregar() {
     if (!banco || carregando) return;
 
     carregando = true;
-    mostrarErro("Atualizando os dados do Dashboard...");
+    mostrarErro("Atualizando os dados...");
 
     try {
       const periodo = periodoSelecionado();
@@ -168,21 +203,10 @@
         ["reservado", "aguardando_entrega", "aguardando_retirada"].includes(p.status)
       ).length;
 
-      const entregas = pedidos.filter(p =>
-        p.status === "aguardando_entrega"
-      ).length;
-
-      const retiradas = pedidos.filter(p =>
-        p.status === "aguardando_retirada"
-      ).length;
-
-      const devolvidos = pedidos.filter(p =>
-        p.status === "devolvido"
-      ).length;
-
-      const cancelados = pedidos.filter(p =>
-        p.status === "cancelado"
-      ).length;
+      const entregas = pedidos.filter(p => p.status === "aguardando_entrega").length;
+      const retiradas = pedidos.filter(p => p.status === "aguardando_retirada").length;
+      const devolvidos = pedidos.filter(p => p.status === "devolvido").length;
+      const cancelados = pedidos.filter(p => p.status === "cancelado").length;
 
       const ranking = {};
       for (const venda of vendasValidas) {
@@ -194,47 +218,50 @@
         .sort((a, b) => b[1] - a[1])
         .slice(0, 5);
 
-      const maiorQuantidade = Math.max(
-        0,
-        ...maisVendidos.map(item => item[1])
-      );
+      const maiorQuantidade = Math.max(0, ...maisVendidos.map(item => item[1]));
 
-      const nomePeriodo = periodo.inicio === periodo.fim
-        ? periodo.inicio
-        : `${periodo.inicio.split("-").reverse().join("/")} até ${periodo.fim.split("-").reverse().join("/")}`;
+      const nomePeriodo =
+        `${periodo.inicio.split("-").reverse().join("/")} até ` +
+        `${periodo.fim.split("-").reverse().join("/")}`;
 
       const conteudo = $("dashboard-conteudo");
       if (!conteudo) return;
 
       conteudo.innerHTML = `
         <div class="dash-periodo-info">
-          <span>Período analisado</span>
+          <span>📅 Período analisado</span>
           <strong>${escapar(nomePeriodo)}</strong>
         </div>
 
         <div class="dash-grade">
-          ${cartao("Faturamento", reais(faturamento), "Vendas não estornadas", "dash-rosa")}
-          ${cartao("Lucro estimado", reais(lucroEstimado), semCusto ? `${semCusto} registro(s) sem custo ou taxa` : "Com custo e taxa cadastrados", "dash-verde")}
-          ${cartao("Peças vendidas", inteiro(pecasVendidas), "Unidades no período", "dash-azul")}
-          ${cartao("Pedidos pendentes", inteiro(pendentes), "Reservas, entregas e retiradas", "dash-amarelo")}
+          ${cartao("Faturamento", reais(faturamento), "Vendas não estornadas", "rosa", "💰")}
+          ${cartao("Lucro estimado", reais(lucroEstimado), semCusto ? `${semCusto} venda(s) sem custo ou taxa` : "Custos considerados", "verde", "📈")}
+          ${cartao("Peças vendidas", inteiro(pecasVendidas), "Unidades no período", "azul", "🛍️")}
+          ${cartao("Pedidos pendentes", inteiro(pendentes), "Reservas e pedidos em aberto", "amarelo", "📦")}
         </div>
 
         <section class="dash-bloco">
-          <h2>Estoque atual</h2>
-          <div class="dash-grade dash-grade-estoque">
-            ${cartao("Disponíveis", inteiro(estoque.disponivel), "Podem ser vendidas", "dash-verde")}
-            ${cartao("Reservadas", inteiro(estoque.reservado), "Aguardando confirmação", "dash-amarelo")}
-            ${cartao("Vendidas", inteiro(estoque.vendido), "Unidades registradas", "dash-rosa")}
+          <h2>📊 Faturamento no período</h2>
+          ${graficoFaturamento(vendasValidas)}
+        </section>
+
+        <section class="dash-bloco">
+          <h2>📦 Estoque atual</h2>
+          <div class="dash-grade">
+            ${cartao("Disponíveis", inteiro(estoque.disponivel), "Podem ser vendidas", "verde", "🟢")}
+            ${cartao("Reservadas", inteiro(estoque.reservado), "Aguardando confirmação", "amarelo", "🟡")}
+            ${cartao("Vendidas", inteiro(estoque.vendido), "Unidades registradas", "rosa", "🛍️")}
           </div>
         </section>
 
         <section class="dash-bloco">
-          <h2>Produtos mais vendidos</h2>
+          <h2>🏆 Produtos mais vendidos</h2>
           ${
             maisVendidos.length
               ? `<div class="dash-barras">
-                  ${maisVendidos.map(item =>
-                    barra(item[0], item[1], maiorQuantidade, `${inteiro(item[1])} un.`)
+                  ${maisVendidos.map((item, i) =>
+                    barra(item[0], item[1], maiorQuantidade,
+                      `${inteiro(item[1])} un.`, `dash-barra-cor-${i + 1}`)
                   ).join("")}
                 </div>`
               : `<p class="dash-vazio">Ainda não há vendas neste período.</p>`
@@ -242,18 +269,18 @@
         </section>
 
         <section class="dash-bloco">
-          <h2>Acompanhamento dos pedidos</h2>
-          <div class="dash-grade dash-grade-pedidos">
-            ${cartao("Aguardando entrega", inteiro(entregas), "Pedidos para entregar")}
-            ${cartao("Aguardando retirada", inteiro(retiradas), "Pedidos para buscar")}
-            ${cartao("Devolvidos", inteiro(devolvidos), "Pedidos devolvidos")}
-            ${cartao("Cancelados", inteiro(cancelados), "Pedidos cancelados")}
+          <h2>🚚 Acompanhamento dos pedidos</h2>
+          <div class="dash-grade">
+            ${cartao("Aguardando entrega", inteiro(entregas), "Pedidos para entregar", "azul", "🚚")}
+            ${cartao("Aguardando retirada", inteiro(retiradas), "Pedidos para buscar", "amarelo", "🛍️")}
+            ${cartao("Devolvidos", inteiro(devolvidos), "Pedidos devolvidos", "rosa", "↩️")}
+            ${cartao("Cancelados", inteiro(cancelados), "Pedidos cancelados", "verde", "✖️")}
           </div>
         </section>
 
         ${
           semCusto
-            ? `<p class="dash-observacao">Atenção: o lucro estimado considera somente vendas que possuem custo e taxa cadastrados. ${semCusto} registro(s) ficaram fora desse cálculo.</p>`
+            ? `<p class="dash-observacao">ℹ️ O lucro estimado considera somente vendas com custo e taxa cadastrados. ${semCusto} registro(s) ficaram fora desse cálculo.</p>`
             : ""
         }
       `;
