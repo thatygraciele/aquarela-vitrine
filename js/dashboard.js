@@ -1,5 +1,5 @@
 
-// Dashboard Aquarela Moda Kids
+ // Dashboard Aquarela Moda Kids
 // Somente leitura: não altera produtos, vendas, estoque ou pedidos.
 (() => {
   const $ = id => document.getElementById(id);
@@ -16,8 +16,11 @@
   const inteiro = valor => Number(valor || 0).toLocaleString("pt-BR");
 
   const escapar = valor => String(valor ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;",
-    '"': "&quot;", "'": "&#39;"
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
   })[c]);
 
   function dataLocal(data) {
@@ -27,21 +30,67 @@
     return `${ano}-${mes}-${dia}`;
   }
 
+  function formatarData(data) {
+    return data.split("-").reverse().join("/");
+  }
+
   function periodoSelecionado() {
     const hoje = new Date();
-    const fim = dataLocal(hoje);
+    const fimHoje = dataLocal(hoje);
     const opcao = $("dashboard-periodo")?.value || "mes";
-    let inicio = new Date(hoje);
 
-    if (opcao === "30dias") {
+    let inicio = new Date(hoje);
+    let fim = fimHoje;
+
+    if (opcao === "hoje") {
+      inicio = new Date(hoje);
+    } else if (opcao === "30dias") {
       inicio.setDate(inicio.getDate() - 29);
     } else if (opcao === "ano") {
       inicio = new Date(hoje.getFullYear(), 0, 1);
+    } else if (opcao === "personalizado") {
+      const dataInicio = $("dashboard-data-inicio")?.value;
+      const dataFim = $("dashboard-data-fim")?.value;
+
+      if (!dataInicio || !dataFim) {
+        throw new Error("Escolha a data inicial e a data final.");
+      }
+
+      if (dataInicio > dataFim) {
+        throw new Error("A data inicial não pode ser posterior à data final.");
+      }
+
+      if (dataFim > fimHoje) {
+        throw new Error("A data final não pode ser posterior a hoje.");
+      }
+
+      return { inicio: dataInicio, fim: dataFim };
     } else {
       inicio = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
     }
 
     return { inicio: dataLocal(inicio), fim };
+  }
+
+  function atualizarCamposData() {
+    const personalizado = $("dashboard-periodo")?.value === "personalizado";
+    const campos = $("dashboard-datas");
+
+    if (!campos) return;
+
+    campos.hidden = !personalizado;
+
+    if (personalizado) {
+      const hoje = dataLocal(new Date());
+      const inicio = $("dashboard-data-inicio");
+      const fim = $("dashboard-data-fim");
+
+      inicio.max = hoje;
+      fim.max = hoje;
+
+      if (!inicio.value) inicio.value = hoje;
+      if (!fim.value) fim.value = hoje;
+    }
   }
 
   async function buscarTodas(queryBase) {
@@ -50,11 +99,14 @@
 
     for (let inicio = 0; ; inicio += tamanhoPagina) {
       const { data, error } = await queryBase.range(
-        inicio, inicio + tamanhoPagina - 1
+        inicio,
+        inicio + tamanhoPagina - 1
       );
 
       if (error) throw error;
+
       resultado.push(...(data || []));
+
       if (!data || data.length < tamanhoPagina) break;
     }
 
@@ -203,12 +255,24 @@
         ["reservado", "aguardando_entrega", "aguardando_retirada"].includes(p.status)
       ).length;
 
-      const entregas = pedidos.filter(p => p.status === "aguardando_entrega").length;
-      const retiradas = pedidos.filter(p => p.status === "aguardando_retirada").length;
-      const devolvidos = pedidos.filter(p => p.status === "devolvido").length;
-      const cancelados = pedidos.filter(p => p.status === "cancelado").length;
+      const entregas = pedidos.filter(p =>
+        p.status === "aguardando_entrega"
+      ).length;
+
+      const retiradas = pedidos.filter(p =>
+        p.status === "aguardando_retirada"
+      ).length;
+
+      const devolvidos = pedidos.filter(p =>
+        p.status === "devolvido"
+      ).length;
+
+      const cancelados = pedidos.filter(p =>
+        p.status === "cancelado"
+      ).length;
 
       const ranking = {};
+
       for (const venda of vendasValidas) {
         const nome = venda.produto_nome || "Produto sem nome";
         ranking[nome] = (ranking[nome] || 0) + Number(venda.quantidade || 0);
@@ -218,11 +282,14 @@
         .sort((a, b) => b[1] - a[1])
         .slice(0, 5);
 
-      const maiorQuantidade = Math.max(0, ...maisVendidos.map(item => item[1]));
+      const maiorQuantidade = Math.max(
+        0,
+        ...maisVendidos.map(item => item[1])
+      );
 
-      const nomePeriodo =
-        `${periodo.inicio.split("-").reverse().join("/")} até ` +
-        `${periodo.fim.split("-").reverse().join("/")}`;
+      const nomePeriodo = periodo.inicio === periodo.fim
+        ? formatarData(periodo.inicio)
+        : `${formatarData(periodo.inicio)} até ${formatarData(periodo.fim)}`;
 
       const conteudo = $("dashboard-conteudo");
       if (!conteudo) return;
@@ -290,7 +357,7 @@
 
     } catch (erro) {
       console.error("Erro no Dashboard:", erro);
-      mostrarErro("Não foi possível carregar os indicadores. Confira sua conexão e tente novamente.");
+      mostrarErro(erro.message || "Não foi possível carregar os indicadores. Confira sua conexão e tente novamente.");
     } finally {
       carregando = false;
     }
@@ -298,6 +365,7 @@
 
   document.addEventListener("painel-aberto", evento => {
     banco = evento.detail;
+    atualizarCamposData();
     carregar();
   });
 
@@ -316,10 +384,24 @@
   });
 
   document.addEventListener("change", evento => {
-    if (evento.target?.id === "dashboard-periodo") carregar();
+    if (evento.target?.id === "dashboard-periodo") {
+      atualizarCamposData();
+      carregar();
+    }
+
+    if (
+      evento.target?.id === "dashboard-data-inicio" ||
+      evento.target?.id === "dashboard-data-fim"
+    ) {
+      if ($("dashboard-periodo")?.value === "personalizado") {
+        carregar();
+      }
+    }
   });
 
   document.addEventListener("click", evento => {
-    if (evento.target?.id === "dashboard-atualizar") carregar();
+    if (evento.target?.id === "dashboard-atualizar") {
+      carregar();
+    }
   });
 })();
