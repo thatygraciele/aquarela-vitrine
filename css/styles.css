@@ -534,3 +534,276 @@ dialog { width: min(94vw, 480px); border: 2px solid var(--rosa); border-radius: 
     gap: 9px;
   }
 }
+
+ /* ---------- DASHBOARD VISUAL AQUARELA ---------- */
+
+#aba-dashboard {
+  max-width: 1100px;
+  margin: 20px auto;
+}
+
+.dash-periodo-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  background: var(--rosa-claro);
+  padding: 14px 18px;
+  border-radius: 14px;
+  margin: 15px 0;
+  color: var(--texto);
+}
+
+.dash-periodo-info strong {
+  color: var(--acao);
+}
+
+.dash-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+  margin: 16px 0;
+}
+
+.dash-card {
+  background: white;
+  border: 2px solid var(--rosa);
+  border-radius: 17px;
+  padding: 17px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  box-shadow: 0 3px 12px rgba(79, 33, 88, .05);
+}
+
+.dash-card-rosa {
+  background: #fff5fc;
+  border-color: #ebc4ef;
+}
+
+.dash-card-verde {
+  background: #f0fbf4;
+  border-color: #a8ecc4;
+}
+
+.dash-card-azul {
+  background: #f1f8ff;
+  border-color: #cfe6f8;
+}
+
+.dash-card-amarelo {
+  background: #fffbed;
+  border-color: #fbec8c;
+}
+
+.dash-card-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.dash-card-titulo {
+  color: var(--texto);
+  font-size: .92rem;
+  font-weight: 700;
+}
+
+.dash-icone {
+  font-size: 1.5rem;
+  background: rgba(255,255,255,.75);
+  border-radius: 12px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.dash-card-valor {
+  color: var(--acao);
+  font-family: 'Fredoka', sans-serif;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.dash-card-detalhe {
+  color: var(--texto);
+  font-size: .8rem;
+}
+
+.dash-bloco {
+  background: white;
+  border: 1px solid #f0d9ef;
+  border-radius: 17px;
+  padding: 20px;
+  margin: 20px 0;
+  box-shadow: 0 3px 12px rgba(79, 33, 88, .04);
+}
+
+.dash-bloco h2 {
+  color: var(--texto);
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.2rem;
+  margin: 0 0 18px;
+}
+
+.dash-grafico {
+  display: flex;
+  align-items: stretch;
+  gap: 9px;
+  height: 210px;
+  padding: 12px 4px 0;
+  overflow-x: auto;
+}
+
+.dash-coluna {
+  min-width: 45px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.dash-coluna strong {
+  font-size: .65rem;
+  color: var(--texto);
+  white-space: nowrap;
+}
+
+.dash-coluna-fundo {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: end;
+  background: #fdf0fa;
+  border-radius: 9px 9px 3px 3px;
+  overflow: hidden;
+}
+
+.dash-coluna-preenchida {
+  width: 100%;
+  min-height: 4px;
+  background: linear-gradient(180deg, #d99cde, #6b2d73);
+  border-radius: 8px 8px 2px 2px;
+}
+
+.dash-coluna small {
+  color: var(--texto);
+  font-size: .7rem;
+}
+
+.dash-barras {
+  display: grid;
+  gap: 17px;
+}
+
+.dash-barra-item {
+  min-width: 0;
+}
+
+.dash-barra-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  color: var(--texto);
+  font-size: .9rem;
+}
+
+.dash-barra-cabecalho strong {
+  overflow-wrap: anywhere;
+}
+
+.dash-barra-cabecalho span {
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.dash-barra-fundo {
+  height: 13px;
+  background: #fdf0fa;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.dash-barra-preenchida {
+  height: 100%;
+  border-radius: 20px;
+  background: #9b59a2;
+}
+
+.dash-barra-cor-1 {
+  background: #6b2d73;
+}
+
+.dash-barra-cor-2 {
+  background: #82b9d9;
+}
+
+.dash-barra-cor-3 {
+  background: #8bc9a5;
+}
+
+.dash-barra-cor-4 {
+  background: #e9bd68;
+}
+
+.dash-barra-cor-5 {
+  background: #d99cba;
+}
+
+.dash-vazio {
+  background: var(--rosa-claro);
+  border-radius: 12px;
+  padding: 16px;
+  color: var(--texto);
+}
+
+.dash-observacao {
+  color: var(--texto);
+  background: #fffbed;
+  border: 1px solid #fbec8c;
+  border-radius: 12px;
+  padding: 14px;
+  font-size: .88rem;
+  margin-top: 16px;
+}
+
+@media (max-width: 600px) {
+  #aba-dashboard {
+    margin: 10px;
+    padding: 14px;
+  }
+
+  .dash-grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .dash-card {
+    padding: 12px;
+  }
+
+  .dash-card-valor {
+    font-size: 1.4rem;
+  }
+
+  .dash-icone {
+    width: 33px;
+    height: 33px;
+    font-size: 1.2rem;
+  }
+
+  .dash-bloco {
+    padding: 14px;
+  }
+
+  .dash-grafico {
+    height: 180px;
+  }
+}
