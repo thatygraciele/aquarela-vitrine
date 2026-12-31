@@ -158,7 +158,9 @@
     const lista = contas.filter(conta => {
       if (conta.status !== "aberta") return false;
 
-      if (!conta.cliente_nome.toLowerCase().includes(busca)) return false;
+      if (!(conta.cliente_nome || "").toLowerCase().includes(busca)) {
+        return false;
+      }
 
       const parcelas = parcelasAbertas(conta);
 
@@ -249,7 +251,7 @@
             telefone,
             valor_total,
             status,
-            criado_em,
+            criada_em,
             crediario_parcelas (
               id,
               numero,
@@ -258,7 +260,7 @@
               crediario_recebimento_parcelas (valor)
             )
           `)
-          .order("criado_em", { ascending: false }),
+          .order("criada_em", { ascending: false }),
 
         banco.from("crediario_recebimentos")
           .select(`
@@ -425,6 +427,16 @@
     form.addEventListener("submit", async e => {
       e.preventDefault();
 
+      if (!meio.value) {
+        alert("Escolha a forma de pagamento.");
+        return;
+      }
+
+      if (meio.value === "dinheiro" && !responsavel.value) {
+        alert("Escolha quem recebeu o dinheiro.");
+        return;
+      }
+
       const escolhidas = alocacoes
         .map(a => ({
           parcela_id: a.parcela_id,
@@ -444,7 +456,7 @@
           !Number.isFinite(item.valor) ||
           item.valor <= 0 ||
           centavos(item.valor) > parcela.restante ||
-          centavos(item.valor) !== item.valor * 100
+          centavos(item.valor) !== Math.round(item.valor * 100)
         ) {
           alert("Confira os valores. Nenhum pagamento pode ultrapassar o saldo da parcela.");
           return;
@@ -526,4 +538,3 @@
     if (!document.hidden && banco && !$("painel").hidden) carregar();
   });
 })();
-
