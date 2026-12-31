@@ -9,6 +9,7 @@
   <link rel="icon" href="assets/logo.png">
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css?v=7">
+
   <style>
     .sair {
       border: 0;
@@ -92,6 +93,44 @@
       white-space: nowrap;
     }
 
+    /* CREDIÁRIO */
+    .crediario-resumo {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .crediario-cartao {
+      border: 1px solid #eaddea;
+      border-radius: 12px;
+      padding: 14px;
+      background: white;
+    }
+
+    .crediario-cartao strong {
+      display: block;
+      font-size: 1.35rem;
+      margin-top: 8px;
+    }
+
+    .crediario-conta,
+    .crediario-parcela,
+    .crediario-pagamento {
+      border: 1px solid #eaddea;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: white;
+    }
+
+    .crediario-conta-detalhes {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-wrap: anywhere;
+    }
+
     @media (max-width: 520px) {
       .financeiro-movimento {
         align-items: flex-start;
@@ -100,35 +139,45 @@
     }
   </style>
 </head>
+
 <body class="admin">
 
+  <!-- LOGIN -->
   <section id="tela-login" class="caixa">
     <div class="logo">
       <img src="assets/logo.png" alt="Aquarela Moda Kids" width="1080" height="1350">
     </div>
+
     <h1>Entrar no painel</h1>
+
     <form id="form-login" method="post">
       <label>E-mail
         <input type="email" name="email" autocomplete="username" required>
       </label>
+
       <label>Senha
         <input type="password" name="senha" autocomplete="current-password" required>
       </label>
+
       <button class="botao" id="btn-entrar" disabled>Entrar</button>
       <p id="aviso-login" role="status"></p>
     </form>
+
     <a href="index.html">Voltar à vitrine</a>
   </section>
 
+  <!-- PAINEL -->
   <div id="painel" hidden>
 
     <header class="barra">
       <div class="logo">
         <img src="assets/logo.png" alt="Aquarela Moda Kids" width="1080" height="1350">
       </div>
+
       <button type="button" id="btn-sair" class="sair">Sair</button>
     </header>
 
+    <!-- ABAS -->
     <nav class="abas">
       <button data-aba="dashboard" aria-pressed="true">Dashboard</button>
       <button data-aba="estoque" aria-pressed="false">Estoque</button>
@@ -137,6 +186,7 @@
       <button data-aba="pedidos" aria-pressed="false">Pedidos</button>
       <button data-aba="entregas" aria-pressed="false">Entregas</button>
       <button data-aba="financeiro" aria-pressed="false">Financeiro</button>
+      <button data-aba="crediario" aria-pressed="false">Crediário</button>
     </nav>
 
     <!-- DASHBOARD -->
@@ -145,6 +195,7 @@
 
       <div class="filtros">
         <label for="dashboard-periodo">Período</label>
+
         <select id="dashboard-periodo">
           <option value="hoje">Hoje</option>
           <option value="mes" selected>Este mês</option>
@@ -279,6 +330,7 @@
     <div id="lista-vendas"></div>
   </section>
 
+  <!-- JANELA DE VENDA -->
   <dialog id="janela-venda">
     <form id="form-venda" method="post">
       <h2>Registrar venda</h2>
@@ -334,12 +386,15 @@
 
       <div id="campos-entrega" hidden>
         <label>Telefone <input name="telefone" type="tel"></label>
+
         <label id="rotulo-endereco">Endereço de entrega
           <textarea name="endereco" rows="2"></textarea>
         </label>
+
         <label>Data combinada (pode ficar vazia)
           <input name="data_combinada" type="date">
         </label>
+
         <label>Observações da entrega ou retirada
           <textarea name="obs_entrega" rows="2"></textarea>
         </label>
@@ -466,6 +521,47 @@
     <div id="financeiro-historico"></div>
   </section>
 
+  <!-- CREDIÁRIO -->
+  <section id="aba-crediario" class="caixa" hidden>
+    <h2>Crediário</h2>
+
+    <p id="crediario-aviso" role="status"></p>
+
+    <div id="crediario-resumo" class="crediario-resumo"></div>
+
+    <hr>
+
+    <h3>Contas a receber</h3>
+
+    <div class="filtros">
+      <input
+        type="search"
+        id="crediario-busca"
+        placeholder="Buscar cliente"
+        aria-label="Buscar cliente"
+      >
+
+      <select id="crediario-filtro" aria-label="Filtrar contas">
+        <option value="todas">Todas as contas abertas</option>
+        <option value="atrasadas">Atrasadas</option>
+        <option value="hoje">Vencem hoje</option>
+        <option value="proximas">Próximos 7 dias</option>
+      </select>
+
+      <button type="button" class="botao suave" id="crediario-atualizar">
+        Atualizar
+      </button>
+    </div>
+
+    <div id="crediario-lista"></div>
+
+    <hr>
+
+    <h3>Histórico de pagamentos</h3>
+    <div id="crediario-historico"></div>
+  </section>
+
+  <!-- JANELA DE PEDIDO -->
   <dialog id="janela-pedido">
     <form id="form-pedido" method="post">
       <h2 id="titulo-pedido"></h2>
@@ -476,16 +572,20 @@
     </form>
   </dialog>
 
+  <!-- MODELO DE TAMANHO -->
   <template id="modelo-tamanho">
     <div class="linha">
       <label>Tamanho <input name="tamanho" required></label>
+
       <label>Na loja
         <input name="quantidade" type="number" min="0" step="1" value="1" required>
       </label>
+
       <button type="button" class="remover" aria-label="Remover tamanho">×</button>
     </div>
   </template>
 
+  <!-- SCRIPTS -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
   <script src="js/config.js?v=5"></script>
   <script src="js/produtos.js?v=7"></script>
@@ -493,6 +593,7 @@
   <script src="js/pedidos.js?v=8"></script>
   <script src="js/dashboard.js?v=1"></script>
   <script src="js/financeiro.js?v=1"></script>
+  <script src="js/crediario.js?v=1"></script>
   <script src="js/admin.js?v=5"></script>
 
 </body>
