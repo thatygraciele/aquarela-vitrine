@@ -6,17 +6,44 @@
   const reais = v => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const hoje = () => new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
   const dia = d => d.slice(0, 10).split("-").reverse().join("/");
-  const nomes = { reservado: "Reservado", aguardando_entrega: "Aguardando entrega", aguardando_retirada: "Aguardando retirada",
-    entregue: "Entregue", retirado: "Retirado", cancelado: "Cancelado", devolvido: "Devolvido" };
-  const eventos = { criacao: "Pedido criado", venda_confirmada: "Venda confirmada", entrega: "Entregue", retirada: "Retirado",
-    cancelamento: "Cancelado", devolucao: "Devolvido", mudou_recebimento: "Mudou a forma de receber",
-    dados_alterados: "Dados alterados", item_incluido: "Peça incluída", venda_associada: "Venda ligada à peça", venda_estornada: "Venda estornada" };
+  const nomes = {
+    reservado: "Reservado",
+    aguardando_entrega: "Aguardando entrega",
+    aguardando_retirada: "Aguardando retirada",
+    entregue: "Entregue",
+    retirado: "Retirado",
+    cancelado: "Cancelado",
+    devolvido: "Devolvido"
+  };
+  const eventos = {
+    criacao: "Pedido criado",
+    venda_confirmada: "Venda confirmada",
+    entrega: "Entregue",
+    retirada: "Retirado",
+    cancelamento: "Cancelado",
+    devolucao: "Devolvido",
+    mudou_recebimento: "Mudou a forma de receber",
+    dados_alterados: "Dados alterados",
+    item_incluido: "Peça incluída",
+    venda_associada: "Venda ligada à peça",
+    venda_estornada: "Venda estornada"
+  };
   const abertos = ["reservado", "aguardando_entrega", "aguardando_retirada"];
-  const formas = [["", "Escolha"], ["pix", "Pix"], ["dinheiro", "Dinheiro"], ["credito", "Cartão de crédito"], ["debito", "Cartão de débito"]];
+
+  const formas = [
+    ["", "Escolha"],
+    ["pix", "Pix"],
+    ["dinheiro", "Dinheiro"],
+    ["credito", "Cartão de crédito"],
+    ["debito", "Cartão de débito"],
+    ["crediario", "Crediário"]
+  ];
+
   let banco, pedidos = [], enviar = null, ocupado = false;
 
   // ---------- Janela de formulário ----------
-  const janela = $("janela-pedido"), form = $("form-pedido");
+  const janela = $("janela-pedido");
+  const form = $("form-pedido");
 
   function campo([nome, rotulo, tipo = "text", valor = "", extra]) {
     const rot = el("label", rotulo);
@@ -82,6 +109,12 @@
       recebido_por.required = dinheiro;
 
       if (!dinheiro) recebido_por.value = "";
+    }
+
+    const areaCrediario = $("parcelas-crediario-pedido");
+
+    if (areaCrediario) {
+      areaCrediario.hidden = forma?.value !== "crediario";
     }
   }
 
@@ -257,10 +290,140 @@
 
   // ---------- Ações ----------
   function confirmarReserva(p) {
-    abrir(`Confirmar venda: ${p.cliente_nome}`, [
-      el("p", "Total das peças: " + reais(
-        p.pedido_itens.reduce((s, i) => s + i.quantidade * i.preco_unitario, 0)
-      )),
+    const contaId = crypto.randomUUID();
+
+    const totalBrutoCentavos = p.pedido_itens.reduce(
+      (s, i) => s + Math.round(Number(i.quantidade) * Number(i.preco_unitario) * 100),
+      0
+    );
+
+    const totalBruto = totalBrutoCentavos / 100;
+
+    const area = el("fieldset");
+    area.id = "parcelas-crediario-pedido";
+    area.hidden = true;
+
+    const titulo = el("legend", "Parcelamento do crediário");
+    const orientacao = el(
+      "p",
+      "Informe a quantidade de parcelas e os vencimentos combinados."
+    );
+
+    const rotuloQuantidade = el("label", "Quantidade de parcelas");
+
+    const quantidade = document.createElement("input");
+    quantidade.type = "number";
+    quantidade.min = "1";
+    quantidade.max = "60";
+    quantidade.step = "1";
+    quantidade.value = "1";
+    quantidade.required = true;
+
+    rotuloQuantidade.append(quantidade);
+
+    const lista = el("div");
+    const resumo = el("p");
+
+    area.append(titulo, orientacao, rotuloQuantidade, lista, resumo);
+
+    let valoresEditados = false;
+
+    function valorLiquidoCentavos() {
+      const desconto = Number(form.elements.desconto?.value || 0);
+
+      if (!Number.isFinite(desconto)) return -1;
+
+      return totalBrutoCentavos - Math.round(desconto * 100);
+    }
+
+    function atualizarResumo() {
+      const campos = [
+        ...lista.querySelectorAll("[data-valor-parcela]")
+      ];
+
+      const soma = campos.reduce(
+        (s, c) => s + Math.round(Number(c.value || 0) * 100),
+        0
+      );
+
+      resumo.textContent =
+        `Total das parcelas: ${reais(soma / 100)} · ` +
+        `Total da venda: ${reais(valorLiquidoCentavos() / 100)}`;
+
+      if (soma !== valorLiquidoCentavos()) {
+        resumo.textContent += " · Confira os valores.";
+      }
+    }
+
+    function montarParcelas() {
+      const n = Number(quantidade.value);
+      lista.replaceChildren();
+
+      if (!Number.isInteger(n) || n < 1 || n > 60) {
+        resumo.textContent = "Informe de 1 a 60 parcelas.";
+        return;
+      }
+
+      const total = valorLiquidoCentavos();
+
+      if (total <= 0) {
+        resumo.textContent = "O valor final precisa ser maior que zero.";
+        return;
+      }
+
+      if (n > total) {
+        resumo.textContent = "A quantidade de parcelas não pode ser maior que o total em centavos.";
+        return;
+      }
+
+      const base = Math.floor(total / n);
+      const sobra = total % n;
+
+      for (let i = 0; i < n; i++) {
+        const linha = el("div", "", "linha-parcela-crediario");
+
+        const nome = el("strong", `Parcela ${i + 1}`);
+
+        const rotuloValor = el("label", "Valor (R$)");
+        const valor = document.createElement("input");
+
+        valor.type = "number";
+        valor.min = "0.01";
+        valor.step = "0.01";
+        valor.required = true;
+        valor.value = ((base + (i < sobra ? 1 : 0)) / 100).toFixed(2);
+        valor.dataset.valorParcela = "true";
+
+        const rotuloData = el("label", "Vencimento");
+        const vencimento = document.createElement("input");
+
+        vencimento.type = "date";
+        vencimento.required = true;
+        vencimento.dataset.dataParcela = "true";
+
+        valor.addEventListener("input", () => {
+          valoresEditados = true;
+          atualizarResumo();
+        });
+
+        vencimento.addEventListener("change", atualizarResumo);
+
+        rotuloValor.append(valor);
+        rotuloData.append(vencimento);
+        linha.append(nome, rotuloValor, rotuloData);
+        lista.append(linha);
+      }
+
+      atualizarResumo();
+    }
+
+    quantidade.addEventListener("change", () => {
+      valoresEditados = false;
+      montarParcelas();
+    });
+
+    const camposVenda = [
+      el("p", "Total das peças: " + reais(totalBruto)),
       ...[
         ["forma", "Forma de pagamento", "select", "", formas],
         ["recebido_por", "Quem recebeu o dinheiro?", "select", "", [
@@ -268,18 +431,29 @@
           ["tati", "Tati"],
           ["renata", "Renata"]
         ]],
-        ["desconto", "Desconto (R$)", "number", 0, { min: 0, step: 0.01 }],
-        ["data", "Data da compra", "date", hoje(), { required: true, max: hoje() }],
-        ["presente", "Foi presente?", "select", "", [["", "Não"], ["sim", "Sim"]]],
+        ["desconto", "Desconto (R$)", "number", 0, {
+          min: 0,
+          step: 0.01
+        }],
+        ["data", "Data da compra", "date", hoje(), {
+          required: true,
+          max: hoje()
+        }],
+        ["presente", "Foi presente?", "select", "", [
+          ["", "Não"],
+          ["sim", "Sim"]
+        ]],
         ["obs", "Observações da venda", "area"]
       ].map(campo),
-
       ...camposRecebimento(
         p,
         [["levou", "Leva agora"], ["retirar", "Buscar depois"], ["entregar", "Entregar"]],
         "levou"
-      )
-    ], f => {
+      ),
+      area
+    ];
+
+    abrir(`Confirmar venda: ${p.cliente_nome}`, camposVenda, f => {
       if (!f.forma) {
         return { error: new Error("Escolha a forma de pagamento.") };
       }
@@ -288,18 +462,84 @@
         return { error: new Error("Escolha quem recebeu o dinheiro.") };
       }
 
+      const desconto = Number(f.desconto || 0);
+
+      if (
+        !Number.isFinite(desconto) ||
+        desconto < 0 ||
+        Math.round(desconto * 100) >= totalBrutoCentavos
+      ) {
+        return { error: new Error("Confira o valor do desconto.") };
+      }
+
       const d = dados(f);
       delete d.p_telefone;
 
-      // O telefone da reserva é o que vale na confirmação.
+      if (f.forma === "crediario") {
+        const valores = [
+          ...lista.querySelectorAll("[data-valor-parcela]")
+        ];
+
+        const datas = [
+          ...lista.querySelectorAll("[data-data-parcela]")
+        ];
+
+        if (!valores.length || valores.length !== datas.length) {
+          return { error: new Error("Informe as parcelas.") };
+        }
+
+        const parcelas = valores.map((campo, i) => ({
+          numero: i + 1,
+          valor: Math.round(Number(campo.value) * 100) / 100,
+          vencimento: datas[i].value
+        }));
+
+        if (parcelas.some(x =>
+          !Number.isFinite(x.valor) ||
+          x.valor <= 0 ||
+          !x.vencimento
+        )) {
+          return {
+            error: new Error("Confira os valores e vencimentos das parcelas.")
+          };
+        }
+
+        const soma = parcelas.reduce(
+          (s, x) => s + Math.round(x.valor * 100),
+          0
+        );
+
+        if (soma !== valorLiquidoCentavos()) {
+          return {
+            error: new Error(
+              "A soma das parcelas precisa ser igual ao total da venda."
+            )
+          };
+        }
+
+        return banco.rpc("confirmar_reserva_crediario", {
+          p_pedido_id: p.id,
+          p_conta_id: contaId,
+          p_recebimento: f.recebimento,
+          p_desconto: desconto,
+          p_data: f.data,
+          p_presente: f.presente === "sim",
+          p_obs: (f.obs || "").trim(),
+          p_endereco: d.p_endereco,
+          p_data_combinada: d.p_data_combinada,
+          p_obs_entrega: d.p_obs_entrega,
+          p_parcelas: parcelas
+        });
+      }
+
       return banco.rpc("confirmar_reserva_financeiro", {
         p_pedido_id: p.id,
         p_recebimento: f.recebimento,
         p_forma: f.forma,
-        p_desconto: Number(f.desconto || 0),
+        p_desconto: desconto,
         p_data: f.data,
         p_presente: f.presente === "sim",
-        p_obs: f.obs.trim(),
+        p_obs: (f.obs || "").trim(),
         p_endereco: d.p_endereco,
         p_data_combinada: d.p_data_combinada,
         p_obs_entrega: d.p_obs_entrega,
@@ -307,8 +547,24 @@
       });
     });
 
+    // Cria a primeira parcela automaticamente.
+    montarParcelas();
+
+    const desconto = form.elements.desconto;
+
+    if (desconto) {
+      desconto.addEventListener("input", () => {
+        if (!valoresEditados && form.elements.forma.value === "crediario") {
+          montarParcelas();
+        }
+      });
+    }
+
     const tel = form.elements.telefone;
-    tel.readOnly = true;
+
+    if (tel) {
+      tel.readOnly = true;
+    }
   }
 
   const editarReserva = p => abrir("Editar reserva", [
