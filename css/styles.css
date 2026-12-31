@@ -812,6 +812,280 @@ dialog { width: min(94vw, 480px); border: 2px solid var(--rosa); border-radius: 
   justify-content: flex-start;
 }
 
+/* =========================================
+   CREDIÁRIO — AQUARELA MODA KIDS
+   Melhorias visuais exclusivas
+========================================= */
+
+#aba-crediario {
+  max-width: 1100px;
+  margin: 20px auto;
+  padding: 1rem;
+}
+
+#aba-crediario > h2 {
+  color: var(--acao);
+  font-size: 1.5rem;
+  margin: 0 0 12px;
+}
+
+#crediario-aviso {
+  margin: 10px 0 18px;
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+/* Indicadores do crediário */
+#crediario-resumo {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0 28px;
+}
+
+.crediario-cartao {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #ead5ed;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #fff, #fdf5fc);
+  box-shadow: 0 4px 14px rgba(79, 33, 88, .05);
+}
+
+.crediario-cartao span {
+  display: block;
+  margin-bottom: 8px;
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+.crediario-cartao strong {
+  display: block;
+  color: var(--acao);
+  font: 600 clamp(1.3rem, 3vw, 1.8rem) Fredoka, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+/* Títulos e organização das áreas */
+#aba-crediario h2 {
+  color: var(--acao);
+}
+
+#aba-crediario hr {
+  border: 0;
+  border-top: 1px solid #ead5ed;
+  margin: 26px 0;
+}
+
+/* Busca e filtros */
+#aba-crediario .filtros {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(150px, 1fr) minmax(130px, .8fr);
+  gap: 10px;
+  align-items: center;
+  margin: 16px 0;
+}
+
+#crediario-busca,
+#crediario-filtro,
+#crediario-atualizar {
+  min-width: 0;
+  min-height: 48px;
+}
+
+/* Lista de contas */
+#crediario-lista {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+  margin-top: 16px;
+}
+
+.crediario-conta {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #ead5ed;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(79, 33, 88, .05);
+}
+
+.crediario-conta h3 {
+  margin: 0 0 10px;
+  color: var(--acao);
+  font: 600 1.2rem Fredoka, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.crediario-conta p {
+  margin: 5px 0;
+  font-size: .9rem;
+  overflow-wrap: anywhere;
+}
+
+.crediario-conta-detalhes > strong {
+  display: block;
+  margin: 12px 0;
+  color: var(--acao);
+  font-size: 1.05rem;
+}
+
+/* Parcelas */
+.crediario-parcela {
+  margin: 12px 0;
+  padding: 13px;
+  border: 1px solid #ead5ed;
+  border-radius: 13px;
+  background: #fdf7fc;
+}
+
+.crediario-parcela strong {
+  color: var(--acao);
+}
+
+.crediario-parcela small {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--azul);
+  font-weight: 700;
+}
+
+.crediario-parcela small:empty {
+  display: none;
+}
+
+/* Botão de recebimento */
+.crediario-conta .botao {
+  margin-top: 14px;
+}
+
+/* Histórico */
+#crediario-historico {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.crediario-pagamento {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #ead5ed;
+  border-left: 5px solid var(--verde);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.crediario-pagamento strong {
+  display: block;
+  color: var(--acao);
+  font-size: 1.05rem;
+  margin-bottom: 8px;
+}
+
+.crediario-pagamento p {
+  margin: 5px 0;
+  font-size: .9rem;
+  overflow-wrap: anywhere;
+}
+
+/* Mensagens vazias */
+#crediario-lista .vazio,
+#crediario-historico .vazio {
+  grid-column: 1 / -1;
+  width: 100%;
+  background: var(--rosa-claro);
+  border-radius: 16px;
+  padding: 24px;
+}
+
+/* Janela de recebimento */
+.crediario-dialog {
+  width: min(94vw, 520px);
+  max-height: 90vh;
+  padding: 22px;
+  border: 2px solid var(--rosa);
+  border-radius: 20px;
+  box-shadow: 0 12px 40px rgba(79, 33, 88, .18);
+}
+
+.crediario-dialog::backdrop {
+  background: rgba(36, 17, 43, .55);
+  backdrop-filter: blur(3px);
+}
+
+.crediario-dialog h2 {
+  margin: 0 0 10px;
+  color: var(--acao);
+}
+
+.crediario-dialog form {
+  max-height: 82vh;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.crediario-dialog .filtros {
+  grid-template-columns: 1fr 1fr;
+  margin-top: 10px;
+}
+
+.crediario-dialog label {
+  margin-top: 8px;
+}
+
+.crediario-dialog input,
+.crediario-dialog select {
+  min-height: 46px;
+}
+
+/* Responsividade */
+@media (max-width: 650px) {
+  #aba-crediario {
+    margin: 8px auto;
+    padding: .75rem;
+  }
+
+  #crediario-resumo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .crediario-cartao {
+    padding: 13px;
+  }
+
+  .crediario-cartao:last-child {
+    grid-column: 1 / -1;
+  }
+
+  #aba-crediario .filtros {
+    grid-template-columns: 1fr;
+  }
+
+  #crediario-lista,
+  #crediario-historico {
+    grid-template-columns: 1fr;
+  }
+
+  .crediario-conta {
+    padding: 15px;
+  }
+}
+
+@media (max-width: 360px) {
+  #crediario-resumo {
+    grid-template-columns: 1fr;
+  }
+
+  .crediario-cartao:last-child {
+    grid-column: auto;
+  }
+}
+
 .dash-coluna {
   flex: 0 0 58px;
 }
